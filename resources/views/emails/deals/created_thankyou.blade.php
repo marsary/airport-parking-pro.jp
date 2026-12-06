@@ -56,9 +56,9 @@
 =================================================
 </p>
 
-<p>【お問い合わせ、ご予約の確認・変更・キャンセル】<br>
-    お問い合わせ、ご予約の確認・変更・キャンセルはこちらから<br>
-    サン予約センター<br>
+<p>
+    お問い合わせ、ご予約の確認・変更・キャンセルは、
+    サン予約センターまでお願いいたします。<br>
     TEL：0476-33-1123<br>
     E-mail：center@sunparking.co.jp<br>
     &lt;営業時間&gt; 9：00～18：00
@@ -90,6 +90,6 @@
     <a href= "https://lin.ee/bn2blwU">https://lin.ee/bn2blwU</a>
 </p>
 
-<p>
+{{-- <p>
     <img src="{{ asset('images/form/2026sm_CP_02.webp') }}" alt="Sunparking" class="p-error-page__logo">
-</p>
+</p> --}}
