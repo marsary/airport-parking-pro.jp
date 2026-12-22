@@ -4,12 +4,9 @@
 @section('content')
 @include('include.messages.errors')
 <div class="p-user-input__inner u-mt3">
-    <!-- 以下を追加 -->
-    <ul class="p-reserve__wrap u-mb3 u-font--sm">
-      <li>●ご予約前には必ず『<a href="https://www.sunparking.co.jp/menseki/" target="_blank" rel="noopener" class="u-font--red">免責約款</a>』をご確認下さい。<br class="is-none--md">お申し込み頂いた時点で同意頂いたものとさせて頂きます。</li>
-      <li>●ご利用当日のWEB予約はできません。サン予約センターまでお電話ください</li>
-    </ul>
-    <!-- ここまで -->
+    <div class="p-reserve__wrap u-mb3 u-font--sm">
+      ●ご利用当日のWEB予約はできません。サン予約センターまでお電話ください。
+    </div>
 
     <form action="{{route('form.reserves.entry_date')}}" method="POST">
         @csrf
@@ -32,13 +29,13 @@
             <div>
                 <div class="c-title__calendar" id="left_calendar1_title"></div>
             </div>
-            <div class="calendar_section">
-                <div class="prev_button">
-                    <button type="button" id="cal1_prev">◀</button>
+            <div class="calendar_section c-calendar-reserve">
+                <div class="prev_button c-calendar-reserve__prev">
+                    <button type="button" id="cal1_prev" class="c-calendar-reserve__button">◀</button>
                 </div>
                 <div id='calendar1'></div>
-                <div class="next_button">
-                    <button type="button" id="cal1_next">▶</button>
+                <div class="next_button c-calendar-reserve__next">
+                    <button type="button" id="cal1_next" class="c-calendar-reserve__button">▶</button>
                 </div>
             </div>
         </div>
@@ -53,13 +50,13 @@
             <div>
                 <div class="c-title__calendar" id="left_calendar2_title"></div>
             </div>
-            <div class="calendar_section">
-                <div class="prev_button">
-                    <button type="button" id="cal2_prev">◀</button>
+            <div class="calendar_section c-calendar-reserve">
+                <div class="prev_button c-calendar-reserve__prev">
+                    <button type="button" id="cal2_prev" class="c-calendar-reserve__button">◀</button>
                 </div>
                 <div id='calendar2'></div>
-                <div class="next_button">
-                    <button type="button" id="cal2_next">▶</button>
+                <div class="next_button c-calendar-reserve__next">
+                    <button type="button" id="cal2_next" class="c-calendar-reserve__button">▶</button>
                 </div>
             </div>
         </div>
@@ -308,7 +305,9 @@
             </div><!-- /.p-input-user-total-parking-charges__inner -->
 
             <button type="submit" class="c-button__submit u-horizontal-auto">予約に進む</button>
+
         </div><!-- /.p-input-user-total-parking-charges -->
+        <div class="u-mt2 u-font--sm text-center">●ご利用時には『<a href="https://www.sunparking.co.jp/menseki/" target="_blank" rel="noopener" class="u-font--red">ご利用規約</a>』をご確認ください。</div>
 </div>
 </form>
 </div>
@@ -326,46 +325,24 @@
 @endpush
 @push('css')
 <style>
-    .calendar_section {
-        position: relative;
-        display: flex;
-        align-items: center;
-    }
-
-    .prev_button {
-        position: absolute;
-        left: -30px;
-    }
-
-    .next_button {
-        position: absolute;
-        right: -30px;
-    }
-
-    {
-        {
-            -- 単数月用 --
-        }
-    }
-
-    .fc .fc-scrollgrid {
+    /* .fc .fc-scrollgrid {
         border-left-width: 0px;
-    }
+    } */
 
-    table.fc-col-header {
+    /* table.fc-col-header {
         padding-top: 8px;
         border-spacing: 4px;
         border-collapse: separate;
-    }
+    } */
 
-    table.fc-col-header tr {
+    /* table.fc-col-header tr {
         height: 25px;
-    }
+    } */
 
-    table.fc-scrollgrid-sync-table {
+    /* table.fc-scrollgrid-sync-table {
         border-spacing: 4px;
         border-collapse: separate;
-    }
+    } */
 
     {
         {
@@ -419,85 +396,85 @@
         }
     }
 
-    .fc-day-disabled {
+    /* .fc-day-disabled {
         border: none !important;
         background-color: #fff !important;
-    }
+    } */
 
-    .fc-daygrid-day {
+    /* .fc-daygrid-day {
         background-color: #eee;
         text-align: center;
-    }
+    } */
 
-    .fc-day.fc-day-today.fc-daygrid-day,
+    /* .fc-day.fc-day-today.fc-daygrid-day,
     .fc-day.fc-day-future.fc-daygrid-day {
         cursor: pointer;
-    }
+    } */
 
-    .fc-daygrid-day-events {
+    /* .fc-daygrid-day-events {
         margin: 5px;
-    }
+    } */
 
-    .fc-col-header-cell.fc-day {
+    /* .fc-col-header-cell.fc-day {
         background-color: black;
         color: #fff;
-    }
+    } */
 
-    .fc-col-header-cell.fc-day.fc-day-sat {
+    /* .fc-col-header-cell.fc-day.fc-day-sat {
         background-color: #1f6aaa;
     }
 
     .fc-col-header-cell.fc-day.fc-day-sun {
         background-color: #d82528;
-    }
+    } */
 
-    a.fc-col-header-cell-cushion {
+    /* a.fc-col-header-cell-cushion {
         padding: 10px !important;
-    }
+    } */
 
-    a.fc-daygrid-day-number {
+    /* a.fc-daygrid-day-number {
         display: block;
         width: 100%;
-    }
+    } */
 
-    .fc .fc-daygrid-day-top {
+    /* .fc .fc-daygrid-day-top {
         margin-top: 5px;
-    }
+    } */
 
-    .time_label_cell {
+    /* .time_label_cell {
         cursor: pointer;
-    }
+    } */
 
    /* 日付のボーダー */
-    td.fc-daygrid-day {
+    /* td.fc-daygrid-day {
         border: 1px solid #ddd;
-    }
+    } */
     /* 過去の日付 */
-    .fc-day-past {
-        /* background-color: #f5f5f5; */
-    /* }
-    td.fc-day.fc-day-past.fc-daygrid-day { */
-        background-color: white;
+    /* .fc-day-past {
+        background-color: #f5f5f5;
     }
+    td.fc-day.fc-day-past.fc-daygrid-day {
+        background-color: white;
+    } */
 
     /* 将来の日付 */
-    .fc-day-future {
+    /* .fc-day-future {
         background-color: #e3f2fd;
-    }
-    .fc-day-yellow {
+    } */
+    /* .fc-day-yellow {
         background-color: #ffc107 !important;
     }
     .fc-day-red {
         background-color: #dc3545 !important;
-    }
+    } */
 
     /* 選択された日付・時間 */
-    td.day_selected,
+    /* td.day_selected,
     .time_selected.p-reserve-selectedTime__bg {
         border-color: rgb(0, 95, 204) !important;
         background-color: rgb(2, 117, 255)!important;
         font-weight: bold;
         color: #FFF;
-    }
+    } */
 </style>
 @endpush

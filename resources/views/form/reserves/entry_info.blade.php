@@ -22,14 +22,14 @@
     </div>
 
     <div class="c-form__admin--half">
-      <label for="tel">携帯番号<span class="c-label--required">※必須</span></label>
-      <input type="tel" id="tel" name="tel" class="u-w-full-wide" value="{{old('tel', $reserve->tel)}}" placeholder="000-1234-5678">
+      <label for="tel">携帯番号（ハイフンなし）<span class="c-label--required">※必須</span></label>
+      <input type="tel" id="tel" name="tel" class="u-w-full-wide" value="{{old('tel', $reserve->tel)}}" placeholder="00012345678" >
     </div>
 
     <!-- 郵便番号・メールアドレス・領収書の名前・備考 -->
     <div class="c-form__admin--half">
-      <label for="zip">郵便番号（ハイフンなし）</label>
-      <input type="text" id="zip" name="zip" class="u-w-full-wide" value="{{old('zip', $reserve->zip)}}" placeholder="0000000" pattern="\d{7}" title="郵便番号は7桁の数字で入力してください。">
+      <label for="zip">郵便番号（ハイフンなし）<span class="c-label--required-black">※任意</span></label>
+      <input type="text" id="zip" name="zip" class="u-w-full-wide" value="{{old('zip', $reserve->zip)}}" placeholder="0000000">
     </div>
     
     <div class="c-form__admin--col2 l-flex--items-start--mdd">

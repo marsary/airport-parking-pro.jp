@@ -19,3 +19,11 @@ yarn-error.log
 /.idea
 /.vscode
 /stubs
+
+.claude/
+style.css.bak1027
+style.css.bak1222
+Dockerfile
+docker-compose.yml
+docker/
+.dockerignore
