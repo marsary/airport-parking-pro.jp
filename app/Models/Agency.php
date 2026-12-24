@@ -258,7 +258,8 @@ class Agency extends Model
         return Attribute::make(
             get: function ($value, $attributes) {
                 if($attributes['logo_image']) {
-                    return Storage::disk('uploads')->url($attributes['logo_image']);
+                    // APP_URL ではなく、今アクセスしているドメインのURLにする（別タブで開いても localhost にならないように）
+                    return asset('uploads/' . ltrim($attributes['logo_image'], '/'));
                 }
                 return null;
             }
@@ -275,7 +276,8 @@ class Agency extends Model
         return Attribute::make(
             get: function ($value, $attributes) {
                 if($attributes['campaign_image']) {
-                    return Storage::disk('uploads')->url($attributes['campaign_image']);
+                    // APP_URL ではなく、今アクセスしているドメインのURLにする（別タブで開いても localhost にならないように）
+                    return asset('uploads/' . ltrim($attributes['campaign_image'], '/'));
                 }
                 return null;
             }

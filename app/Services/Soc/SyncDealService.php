@@ -28,6 +28,27 @@ class SyncDealService
     public const SEASON_PRICE_ID_1500 = 496;
     public const SEASON_PRICE_ID_2000 = 498;
 
+    /**
+     * SOCの繁忙期の商品ID（事業所ごと）。キーは金額（税抜）、'normal' はその他の金額のとき
+     * SOCの取り込みは「事業所＋商品ID」で商品を探し、見つからない商品は捨てるため、事業所ごとに分ける
+     *   事業所1（成田）：470 繁忙期／496 繁忙期1,650円／498 繁忙期2,200円
+     *   事業所5（プレミア）：410 繁忙期1,100円／497 繁忙期1500
+     *   ※事業所5の 2,000円用の商品は未確認のため、2,000円も 410（単価 2,000円）で送る
+     */
+    public const SEASON_PRICE_IDS_BY_OFFICE = [
+        1 => ['normal' => self::SEASON_PRICE_ID_NORMAL, 1500 => self::SEASON_PRICE_ID_1500, 2000 => self::SEASON_PRICE_ID_2000],
+        5 => ['normal' => 410, 1500 => 497],
+    ];
+
+    /**
+     * シーズン料金を送るSOCの商品ID
+     */
+    public static function seasonPriceGoodsId(int $socOfficeId, int $seasonPrice): int
+    {
+        $ids = self::SEASON_PRICE_IDS_BY_OFFICE[$socOfficeId] ?? self::SEASON_PRICE_IDS_BY_OFFICE[1];
+        return $ids[$seasonPrice] ?? $ids['normal'];
+    }
+
     public function setDeals(Collection $deals): self
     {
         $this->syncDealRecords = []; // 複数回呼ばれる可能性を考慮してリセット
@@ -188,13 +209,8 @@ class SyncDealRecord
 
         // シーズン料金対応
         if (!empty($this->deal->season_price) && $this->deal->season_price > 0) {
-            $goods_id = SyncDealService::SEASON_PRICE_ID_NORMAL;
-            if ($this->deal->season_price == 1500) {
-                $goods_id = SyncDealService::SEASON_PRICE_ID_1500;
-            }
-            if ($this->deal->season_price == 2000) {
-                $goods_id = SyncDealService::SEASON_PRICE_ID_2000;
-            }
+            // 事業所ごとの繁忙期の商品ID（プレミア扱いの代理店は事業所5の商品）
+            $goods_id = SyncDealService::seasonPriceGoodsId($this->socOfficeId(), (int) $this->deal->season_price);
             
             $goods[] = [
                 'g_id' => $goods_id,
