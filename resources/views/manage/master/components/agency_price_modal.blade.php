@@ -25,7 +25,7 @@
                         <option value="" disabled>選択してください</option>
                         @foreach ($agencies as $agency)
                           <option value="{{ $agency->id }}"
-                            {{old('record_' . ($agencyPrice?->id ?? 0) . '.agency_id')==$agency->id ? 'selected':''}}>
+                            {{old('record_' . ($agencyPrice?->id ?? 0) . '.agency_id', request('agency_id'))==$agency->id ? 'selected':''}}>
                             {{$agency->name }}
                           </option>
                         @endforeach
@@ -62,6 +62,7 @@
               <textarea name="record_{{ $agencyPrice?->id ?? 0 }}[memo]" id="memo{{$agencyPrice?->id ?? 0}}" rows="1" class="u-w-full-wide"> {{old('record_' . ($agencyPrice?->id ?? 0) . '.memo', $agencyPrice?->memo)}}</textarea>
 
               <!-- 1日目～15日まで料金を入力するinput -->
+              <p class="u-font--sm u-mb1">※代理店マスタの「代理店料金の入力」が「税込」の代理店は<b>税込額</b>、「税抜」の代理店は<b>税抜額</b>で入力してください。@if ($agencyPrice?->agency)（この代理店：{{ $agencyPrice->agency->price_tax_included_flg ? '税込' : '税抜' }}）@endif</p>
               <div class="l-grid--pricing l-grid--input">
                 <div>
                   <label for="d1">1日目</label>

@@ -29,10 +29,26 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\View;
 use Symfony\Component\Mailer\Exception\TransportException;
 
 class ReservesController extends Controller
 {
+    /** ルート名の接頭辞（代理店用予約フォームでは agency.reserves） */
+    protected string $routePrefix = 'form.reserves';
+    /** 入力途中の予約を保存するセッションのキー（代理店用予約フォームでは別のキー） */
+    protected string $sessionKey = 'reserve';
+
+    /** 各画面で受け取る項目（これ以外の項目は送信されても無視する） */
+    protected const ENTRY_DATE_FIELDS = ['agency_code', 'agency_id', 'load_date', 'load_time', 'unload_date_plan', 'unload_time_plan'];
+    protected const ENTRY_INFO_FIELDS = ['name', 'kana', 'tel', 'zip', 'email', 'receipt_address', 'remarks'];
+    protected const ENTRY_CAR_FIELDS = ['car_maker_id', 'car_id', 'car_color_id', 'car_number', 'airline_id', 'flight_no', 'arrive_date', 'num_members', 'unload_time_plan'];
+
+    public function __construct()
+    {
+        // 画面（form/reserves/*）のリンク・送信先を、一般／代理店で切り替えるため共有
+        View::share('routePrefix', $this->routePrefix);
+    }
 
     /**
      * Display a listing of the resource.
@@ -53,20 +69,16 @@ class ReservesController extends Controller
     public function postEntryDate(EntryDateRequest $request)
     {
         $reserve = $this->getReserveForm();
-        $reserve->fill($request->all());
+        // この画面の入力項目だけを受け取る（料金・日数などは送信されても受け取らない）
+        $reserve->fill($request->safe()->only(self::ENTRY_DATE_FIELDS));
+        $this->afterFillEntryDate($reserve);
 
-        $table = PriceTable::getPriceTable($reserve->load_date, $reserve->unload_date_plan, [], $reserve->agency_id);
-        $seasonPriceData = SeasonPriceSettingService::getSeasonPrice($reserve->load_date, $reserve->unload_date_plan);
-        $reserve->fill([
-            'price' => $table->subTotal,
-            'tax' => $table->tax,
-            'num_days' => $table->numDays,
-            'season_price' => $seasonPriceData['season_price'],
-            'season_price_tax' => $seasonPriceData['season_price_tax'],
-        ]);
-        session()->put('reserve', $reserve);
+        if ($error = $this->applyPrices($reserve)) {
+            return redirect()->back()->withInput()->with('failure', $error);
+        }
+        session()->put($this->sessionKey, $reserve);
 
-        return redirect()->route('form.reserves.entry_info');
+        return redirect()->route($this->routePrefix . '.entry_info');
     }
 
     public function entryInfo(Request $request)
@@ -82,14 +94,15 @@ class ReservesController extends Controller
     {
         $reserve = $this->getReserveForm();
 
-        $reserve->fill($request->all());
+        // この画面の入力項目だけを受け取る
+        $reserve->fill($request->safe()->only(self::ENTRY_INFO_FIELDS));
 
         if($reserve->registerMember) {
             $reserve->fillMember();
         }
 
-        session()->put('reserve', $reserve);
-        return redirect()->route('form.reserves.entry_car');
+        session()->put($this->sessionKey, $reserve);
+        return redirect()->route($this->routePrefix . '.entry_car');
     }
 
     public function entryCar()
@@ -122,9 +135,12 @@ class ReservesController extends Controller
                 ->where('arrive_date', $request->arrive_date)
                 ->first();
             $reserve->arr_flight_id = $arrivalFlight?->id;
+        } else {
+            $reserve->arr_flight_id = null;
         }
 
-        $reserve->fill($request->all());
+        // この画面の入力項目だけを受け取る
+        $reserve->fill($request->safe()->only(self::ENTRY_CAR_FIELDS));
         // 到着便の到着日と出庫日が異なる場合にチェック
         $reserve->arrival_flg = ($reserve->unload_date_plan == $reserve->arrive_date)? false : true;
 
@@ -132,8 +148,8 @@ class ReservesController extends Controller
         // if($reserve->unload_time_plan) {
         // $reserve->unload_time_plan = date('H:i', strtotime('+3 hours', strtotime($reserve->unload_time_plan)));
         // }
-        session()->put('reserve', $reserve);
-        return redirect()->route('form.reserves.option_select');
+        session()->put($this->sessionKey, $reserve);
+        return redirect()->route($this->routePrefix . '.option_select');
     }
 
     public function optionSelect()
@@ -149,14 +165,20 @@ class ReservesController extends Controller
     {
         $reserve = $this->getReserveForm();
 
-        $reserve->fill($request->all());
-        session()->put('reserve', $reserve);
-        return redirect()->route('form.reserves.confirm');
+        // この画面の入力項目（はい／いいえ）だけを受け取る
+        $this->fillOptionSelect($reserve, $request);
+        session()->put($this->sessionKey, $reserve);
+        return redirect()->route($this->routePrefix . '.confirm');
     }
 
     public function confirm()
     {
         $reserve = $this->getReserveForm();
+        // 表示する料金は、入庫日・出庫日から計算し直した値
+        if ($error = $this->applyPrices($reserve)) {
+            return redirect()->route($this->routePrefix . '.entry_date')->with('failure', $error);
+        }
+        session()->put($this->sessionKey, $reserve);
         $reserve->handleGoodsAndTotals();
 
         // LabelTagManager::attachTagDataToMember($reserve->member);
@@ -184,9 +206,9 @@ class ReservesController extends Controller
     }
 
 
-    private function getReserveForm():ReserveForm
+    protected function getReserveForm():ReserveForm
     {
-        $reserve = session()->get('reserve');
+        $reserve = session()->get($this->sessionKey);
         if(!$reserve) {
             $reserve = new ReserveForm();
             $member = Auth::guard('members')->user();
@@ -202,6 +224,70 @@ class ReservesController extends Controller
 
 
     /**
+     * 入庫日・出庫日（と代理店）から料金・日数・シーズン料金を計算して予約にセットする
+     * 料金は画面から受け取らず、常にサーバー側で計算した値を使う
+     * 問題があればエラーメッセージを返す
+     */
+    protected function applyPrices(ReserveForm $reserve): ?string
+    {
+        if (!$reserve->load_date || !$reserve->unload_date_plan) {
+            return '入庫日・出庫日が設定されていません。お手数ですが、最初から入力してください。';
+        }
+
+        $table = PriceTable::getPriceTable($reserve->load_date, $reserve->unload_date_plan, [], $reserve->agency_id);
+        if ($error = $this->validatePriceTable($reserve, $table)) {
+            return $error;
+        }
+        // 代理店コード付きの場合は、代理店シーズン料金（全代理店共通）を使う
+        $seasonPriceData = SeasonPriceSettingService::getSeasonPrice($reserve->load_date, $reserve->unload_date_plan, !empty($reserve->agency_id));
+        $reserve->fill([
+            'price' => $table->subTotal,
+            'tax' => $table->tax,
+            'num_days' => $table->numDays,
+            'season_price' => $seasonPriceData['season_price'],
+            'season_price_tax' => $seasonPriceData['season_price_tax'],
+        ]);
+        return null;
+    }
+
+    /**
+     * オプション選択（はい／いいえ）を受け取る
+     */
+    protected function fillOptionSelect(ReserveForm $reserve, Request $request): void
+    {
+        $reserve->insurance = $request->boolean('insurance');
+        $reserve->carwash = $request->boolean('carwash');
+        $reserve->newsletter = $request->boolean('newsletter');
+    }
+
+    /**
+     * 入庫日・出庫日の入力内容をセットした後の処理（代理店用予約フォームで上書き）
+     */
+    protected function afterFillEntryDate(ReserveForm $reserve): void
+    {
+    }
+
+    /**
+     * 料金表の確認。問題があればエラーメッセージを返す（代理店用予約フォームで上書き）
+     */
+    protected function validatePriceTable(ReserveForm $reserve, PriceTable $table): ?string
+    {
+        return null;
+    }
+
+    /**
+     * 予約登録の直前の処理
+     * 一般のフォームでは代理店用の項目を必ず無効にする（入力値で書き換えられないように）
+     */
+    protected function prepareReserveForStore(ReserveForm $reserve): void
+    {
+        $reserve->agency_form = false;
+        $reserve->mileage_no = null;
+        $reserve->mileage_name_roman = null;
+        $reserve->mileage_memo = null;
+    }
+
+    /**
      * Store a newly created resource in storage.
      */
     public function store()
@@ -211,8 +297,8 @@ class ReservesController extends Controller
 
         // 二重送信対策：同じ予約コードの予約が登録済みなら、登録せず完了画面へ
         if ($code !== '' && Deal::withTrashed()->where('reserve_code', $code)->exists()) {
-            session()->forget('reserve');
-            return redirect(route('form.reserves.complete', ['code' => $code]));
+            session()->forget($this->sessionKey);
+            return redirect(route($this->routePrefix . '.complete', ['code' => $code]));
         }
 
         // 二重送信対策：同じ予約コードの登録処理は同時に1つだけ実行する
@@ -228,10 +314,16 @@ class ReservesController extends Controller
         try {
             // ロック取得後に再確認（ロック待ちの間に先行リクエストが登録を完了していた場合）
             if (Deal::withTrashed()->where('reserve_code', $code)->exists()) {
-                session()->forget('reserve');
-                return redirect(route('form.reserves.complete', ['code' => $code]));
+                session()->forget($this->sessionKey);
+                return redirect(route($this->routePrefix . '.complete', ['code' => $code]));
             }
 
+            $this->prepareReserveForStore($reserve);
+            // 登録する料金は、登録の直前に入庫日・出庫日から計算し直す
+            if ($error = $this->applyPrices($reserve)) {
+                return redirect()->route($this->routePrefix . '.entry_date')->with('failure', $error);
+            }
+            $reserve->handleGoodsAndTotals();
             $service = new ReserveService($reserve);
             try {
                 DB::transaction(function () use($service){
@@ -255,10 +347,10 @@ class ReservesController extends Controller
             $lock->release();
         }
 
-        session()->forget('reserve');
+        session()->forget($this->sessionKey);
 
         // 予約完了ページで広告のCVデータを1回だけ送るための目印（次の1回の表示だけ有効）
-        return redirect(route('form.reserves.complete', ['code' => (string) $service->deal->reserve_code]))
+        return redirect(route($this->routePrefix . '.complete', ['code' => (string) $service->deal->reserve_code]))
             ->with('gtm_reservation_complete', (string) $service->deal->reserve_code);
     }
 

@@ -88,4 +88,16 @@ class Payment extends Model
         return $this->belongsTo(Deal::class);
     }
 
+
+    /**
+     * 支払ごとの商品の消費税合計（payments.total_tax から引くと駐車料金の消費税になる）
+     * 使い方：->leftJoinSub(Payment::goodsTaxSubQuery(), 'pg_tax', 'pg_tax.payment_id', '=', 'payments.id')
+     */
+    public static function goodsTaxSubQuery()
+    {
+        return PaymentGood::query()
+            ->select('payment_id')
+            ->selectRaw('SUM(total_tax) AS goods_tax')
+            ->groupBy('payment_id');
+    }
 }

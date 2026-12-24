@@ -1,0 +1,25 @@
+﻿新ID,SOC代理店ID,SOC用代理店ID(ag_id1-ag_id2),代理店コード(corp=),代理店名,表示名(タイトル),ロゴ,受付事業所,マイレージ項目名,予約メモ接頭辞,最大桁数,マージン率,SOC割引率,SOC料金表,予約フォームURL
+1,,6033-500,,サンパーキング公式HP（WEB割）,,,成田店,,,,0,,,（一般の予約用。予約フォームなし）
+2,36,1015-200,hankyu,阪急交通社 旅雑貨,阪急交通社 旅雑貨,HANKYU2.gif,成田店,,,,10,30,30-000,/agency/reserves/entry_date?corp=hankyu
+3,43,6274-001,jaf,JAF会員様限定優待料金ページ,JAF会員様優待料金ページ,JAFlogo.png,成田店,,,,0,30,30-300,/agency/reserves/entry_date?corp=jaf
+4,44,6045-000,jalpak,JALPAK,JALPAK,JALPAKB.jpg,成田店,,,,15,30,30-000,/agency/reserves/entry_date?corp=jalpak
+5,197,7000-001,saison,セゾンカード ㈱クレディセゾン,セゾンカード ㈱クレディセゾン,saison.png,成田店,,,,0,30,35-000,/agency/reserves/entry_date?corp=saison
+6,200,6009-000,airtrip,エアトリ専用  予約ページ,エアトリ,eatori200_80.png,成田店,,,,10,30,30-000,/agency/reserves/entry_date?corp=airtrip
+7,455,6070-000,lexs,レクサスカード会員さま専用予約ページ,レクサスカード会員さま専用予約ページ,lexs.gif,成田店,,,,10,20,35-200,/agency/reserves/entry_date?corp=lexs
+8,669,1040-005,jmb,JALマイレージ,JALマイレージ,jmb.jpg,成田店,,,,10,30,30-000,/agency/reserves/entry_date?corp=jmb
+9,778,4080-000,ewel,WELBOX会員様専用フォーム,WELBOX会員様専用フォーム,ewel.png,成田店,WELBOX会員番号,WELBOX,,2,20,35-300,/agency/reserves/entry_date?corp=ewel
+10,815,4019-000,resol,リソルライフサポート倶楽部,リソルライフサポート倶楽部,resol.png,成田店,,,,0,38,35-200,/agency/reserves/entry_date?corp=resol
+11,821,1040-055,jal-guam-55th_anniversary,JALエンジョイ グアムキャンペーン35%割引と更に300円割引！,jal-enjoy_campaign,jal_test.png,成田店,,,,0,35,35-000,/agency/reserves/entry_date?corp=jal-guam-55th_anniversary
+12,849,4030-000,benefit,ベネフィット・ワン会員様専用ページ,ベネフィットワン,station_logo.gif,成田店,,,,0,20,38-200,/agency/reserves/entry_date?corp=benefit
+13,871,7626-003,amexCP,AMEX会員様専用予約ページ,AMEX会員様専用予約ページ,amex.png,成田店,,,,10,20,35-200,/agency/reserves/entry_date?corp=amexCP
+14,881,1040-003,jal12,日本航空株式会社,日本航空株式会社,jal2.png,成田店,カードに記載のお得意様番号,JAL,9,10,30,30-000,/agency/reserves/entry_date?corp=jal12
+15,902,4030-001,benefit_cp,ベネフィット・ワン会員様専用キャンペーンページ,ベネフィット・ワン会員様専用キャンペーンページ,benefit_cp.png,成田店,,,,0,20,38-200,/agency/reserves/entry_date?corp=benefit_cp
+16,1062,6043-000,eposcard,エポスカード会員専用予約ページ,エポスカード会員専用予約ページ,eposcard.png,成田店,,,,0,20,38-200,/agency/reserves/entry_date?corp=eposcard
+17,1066,6056-000,peach,【Peachご搭乗のお客様限定おトクサイト】,【Peachご搭乗のお客様限定おトクサイト】,Peach_irregular_logo.png,成田店,,,,0,35,30-000,/agency/reserves/entry_date?corp=peach
+18,1067,9005-720,zipair,【ZIPAIRご搭乗のお客様限定おトクサイト】,【ZIPAIRご搭乗のお客様限定おトクサイト】,190227_Z_sticker_Bol.jpg,成田店,,,,0,35,30-000,/agency/reserves/entry_date?corp=zipair
+19,1073,9005-730,springjapan,スプリング・ジャパンのお客様限定！通常料金から30%OFF！,SPRING JAPAN,springjapan.jpg,成田店,,,,0,35,30-000,/agency/reserves/entry_date?corp=springjapan
+20,1074,1000-720,club-t2022,クラブツーリズム旅じょうず,クラブツーリズム,clubt2022.jpg,成田店,,,,10,30,35-200,/agency/reserves/entry_date?corp=club-t2022
+21,1075,1045-845,jtb-med2024,JTBエスコート商品販売事業部(首都圏),JTBエスコート商品販売事業部(首都圏),jtb-med2024.png,成田店,,,,0,35,35-000,/agency/reserves/entry_date?corp=jtb-med2024
+22,1082,6033-802,sun_lp202507,サンパーキング成田店 sun_lp202507,サンパーキング成田店,sun_lp202507.png,成田店,,,,0,20,30-300,/agency/reserves/entry_date?corp=sun_lp202507
+23,1083,6033-803,sun_line202507,サンパーキング成田店 sun_line202507,サンパーキング成田店,sun_line202507.png,成田店,,,,0,20,30-300,/agency/reserves/entry_date?corp=sun_line202507
+24,1084,1008-663,his-naritapoint2026,HIS成田空港9つのポイント,HIS成田空港9つのポイント,his-naritapoint2026.png,プレミア,,,,0,0,35-300,/agency/reserves/entry_date?corp=his-naritapoint2026

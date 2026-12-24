@@ -7,7 +7,7 @@
 @include('include.messages.errors')
 <div class="p-user-input__inner--sm">
   <!-- 受付入力 -->
-  <form action="{{route('form.reserves.entry_car')}}" method="POST">
+  <form action="{{route(($routePrefix ?? 'form.reserves') . '.entry_car')}}" method="POST">
     @csrf
     <!-- 詳細情報入力 -->
     <div class="p-user-input-auto-output__wrap l-flex--item-end">
@@ -65,10 +65,14 @@
             </select>
           </div>
         </div>
+
+        <!-- HTML側：空欄可。入力する場合は数字1〜4桁 -->
         <div>
           <label for="car_number">ナンバー（4桁の数字）</label>
-          <input type="text" id="car_number" name="car_number" maxlength="4" minlength="1" class="u-w-full-wide" value="{{old('car_number', $reserve->car_number)}}">
+          <input type="text" id="car_number" name="car_number" maxlength="4" minlength="1" class="u-w-full-wide" value="{{old('car_number', $reserve->car_number)}}" placeholder="0000" pattern="[0-9]{1,4}" title="ナンバーは1〜4桁の半角数字で入力してください。">
         </div>
+
+        <!-- 到着便空港会社 -->
         <div>
           <label for="car_color_id">到着便航空会社</label>
           <div class="c-form-select-color">
@@ -83,9 +87,12 @@
             </select>
           </div>
         </div>
+
+        <!-- HTML側：空欄可。入力する場合は数字1〜4桁 -->
         <div>
-          <label for="flight_no">到着便名（例：200,300）</label>
-          <input type="text" id="flight_no" name="flight_no" class="u-w-full-wide u-mb025" value="{{old('flight_no', $reserve->flight_no)}}">
+          <label for="flight_no">到着便名（例：5, 185, 5056）</label>
+          <input type="text" id="flight_no" name="flight_no" class="u-w-full-wide u-mb025" value="{{old('flight_no', $reserve->flight_no)}}" placeholder="0000"
+              maxlength="4" minlength="1" pattern="[0-9]{1,4}" title="到着便名は1〜4桁の半角数字で入力してください。">
           <p id="flight_no_not_found" class="note u-font--sm text-left hidden"></p>
         </div>
         <div>
@@ -126,7 +133,7 @@
 
     <!--  -->
     <div class="c-button-group__form u-mt3">
-      <button type="button" id="returnButton" onclick="location.href='{{route('form.reserves.entry_info')}}';" class="c-button__pagination--return">前のページに戻る</button>
+      <button type="button" id="returnButton" onclick="location.href='{{route(($routePrefix ?? 'form.reserves') . '.entry_info')}}';" class="c-button__pagination--return">前のページに戻る</button>
       <button type="submit" class="c-button__pagination--next">次へ進む</button>
     </div>
   </form>

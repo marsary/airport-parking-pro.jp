@@ -125,7 +125,8 @@ class ReserveService
         $this->deal = Deal::create([
             'member_id' => $this->reserve->member?->id,
             'office_id' => $this->reserve->office_id,
-            'agency_id' => $this->reserve->agency_id,
+            // 代理店コード付きならその代理店、なければ一般フォームと同じ固定の代理店
+            'agency_id' => $this->reserve->agency_id ?: \App\Models\Agency::NARITA_PREMIUM_ID,
             'status' => $this->reserve->status,
             'reserve_code' => $this->reserve->reserve_code,
             // 'receipt_code' => $this->reserve->receipt_code, この時点では受付コードはない
@@ -149,6 +150,8 @@ class ReserveService
             'total_price' => $this->reserve->total_price,
             'total_tax' => $this->reserve->total_tax,
             'tax_free' => $this->reserve->tax_free,
+            'season_price' => $this->reserve->season_price,
+            'season_price_tax' => $this->reserve->season_price_tax,
             'arr_flight_id' => $this->reserve->arr_flight_id,
             'member_car_id' => $this->reserve->member_car_id,
             'receipt_address' => $this->reserve->receipt_address,

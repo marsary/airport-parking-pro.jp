@@ -2,12 +2,17 @@
 namespace App\Services\Settings;
 
 use App\Enums\TaxType;
+use App\Models\AgencySeasonPriceSetting;
 use App\Models\SeasonPriceSetting;
 use Carbon\Carbon;
 
 class SeasonPriceSettingService
 {
-    public static function getSeasonPrice(Carbon|string $loadDate, Carbon|string $unloadDate)
+    /**
+     * 入庫日のシーズン料金を取得
+     * @param bool $isAgency 代理店の予約なら、代理店シーズン料金（全代理店共通）を使う
+     */
+    public static function getSeasonPrice(Carbon|string $loadDate, Carbon|string $unloadDate, bool $isAgency = false)
     {
         $taxType = TaxType::TEN_PERCENT;
         if(! $loadDate instanceof Carbon) {
@@ -17,7 +22,8 @@ class SeasonPriceSettingService
             $unloadDate = Carbon::parse($unloadDate);
         }
 
-        $seasonPriceSum = SeasonPriceSetting::where('office_id', config('const.commons.form_office_id'))
+        $model = $isAgency ? AgencySeasonPriceSetting::class : SeasonPriceSetting::class;
+        $seasonPriceSum = $model::where('office_id', config('const.commons.form_office_id'))
             ->whereDate('target_date', $loadDate->toDateString())
             ->first()?->season_price;
 

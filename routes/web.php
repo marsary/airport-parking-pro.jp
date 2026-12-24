@@ -93,6 +93,12 @@ Route::prefix('manage')->name('manage.')->group(function () {
             Route::put('/season_price_settings/update_by_date', [\App\Http\Controllers\Manage\Master\SeasonPriceSettingsController::class, 'updateByDate'])->name('season_price_settings.update_by_date');
             Route::delete('/season_price_settings/delete_by_date', [\App\Http\Controllers\Manage\Master\SeasonPriceSettingsController::class, 'destroyByDate'])->name('season_price_settings.delete_by_date');
             Route::resource('/season_price_settings', \App\Http\Controllers\Manage\Master\SeasonPriceSettingsController::class);
+            // 代理店シーズン料金（全代理店共通）
+            Route::get('/agency_season_price_settings/calendar', [\App\Http\Controllers\Manage\Master\AgencySeasonPriceSettingsController::class, 'calendar'])->name('agency_season_price_settings.calendar');
+            Route::post('/agency_season_price_settings/store_all', [\App\Http\Controllers\Manage\Master\AgencySeasonPriceSettingsController::class, 'storeAll'])->name('agency_season_price_settings.store_all');
+            Route::put('/agency_season_price_settings/update_by_date', [\App\Http\Controllers\Manage\Master\AgencySeasonPriceSettingsController::class, 'updateByDate'])->name('agency_season_price_settings.update_by_date');
+            Route::delete('/agency_season_price_settings/delete_by_date', [\App\Http\Controllers\Manage\Master\AgencySeasonPriceSettingsController::class, 'destroyByDate'])->name('agency_season_price_settings.delete_by_date');
+            Route::get('/agency_season_price_settings', [\App\Http\Controllers\Manage\Master\AgencySeasonPriceSettingsController::class, 'index'])->name('agency_season_price_settings.index');
             Route::get('/full_limit_settings/calendar', [\App\Http\Controllers\Manage\Master\FullLimitSettingsController::class, 'calendar'])->name('full_limit_settings.calendar');
             Route::post('/full_limit_settings/store_all', [\App\Http\Controllers\Manage\Master\FullLimitSettingsController::class, 'storeAll'])->name('full_limit_settings.store_all');
             Route::put('/full_limit_settings/update_by_date', [\App\Http\Controllers\Manage\Master\FullLimitSettingsController::class, 'updateByDate'])->name('full_limit_settings.update_by_date');
@@ -133,6 +139,21 @@ Route::prefix('form')->name('form.')->group(function () {
     Route::get('calendar/load_hours', [\App\Http\Controllers\Forms\FormCalendarController::class, 'loadHours'])->name('calendar.load_hours');
 
 
+});
+
+// 代理店用予約フォームのルーティング（/agency/reserves/entry_date?corp=代理店コード）
+Route::prefix('agency')->name('agency.')->group(function () {
+    Route::get('reserves/entry_date', [\App\Http\Controllers\Agency\ReservesController::class, 'entryDate'])->name('reserves.entry_date');
+    Route::get('reserves/entry_info', [\App\Http\Controllers\Agency\ReservesController::class, 'entryInfo'])->name('reserves.entry_info');
+    Route::get('reserves/entry_car', [\App\Http\Controllers\Agency\ReservesController::class, 'entryCar'])->name('reserves.entry_car');
+    Route::get('reserves/option_select', [\App\Http\Controllers\Agency\ReservesController::class, 'optionSelect'])->name('reserves.option_select');
+    Route::post('reserves/entry_date', [\App\Http\Controllers\Agency\ReservesController::class, 'postEntryDate'])->name('reserves.post_entry_date');
+    Route::post('reserves/entry_info', [\App\Http\Controllers\Agency\ReservesController::class, 'postAgencyEntryInfo'])->name('reserves.post_entry_info');
+    Route::post('reserves/entry_car', [\App\Http\Controllers\Agency\ReservesController::class, 'postEntryCar'])->name('reserves.post_entry_car');
+    Route::post('reserves/option_select', [\App\Http\Controllers\Agency\ReservesController::class, 'postOptionSelect'])->name('reserves.post_option_select');
+    Route::get('reserves/confirm', [\App\Http\Controllers\Agency\ReservesController::class, 'confirm'])->name('reserves.confirm');
+    Route::get('reserves/complete', [\App\Http\Controllers\Agency\ReservesController::class, 'complete'])->name('reserves.complete');
+    Route::post('reserves', [\App\Http\Controllers\Agency\ReservesController::class, 'store'])->name('reserves.store');
 });
 
 // マイページ用のルーティング

@@ -7,7 +7,7 @@
 @include('include.messages.errors')
 <div class="p-user-input__inner--sm">
   <!-- 受付入力 -->
-  <form action="{{route('form.reserves.post_entry_info')}}" method="POST">
+  <form action="{{route(($routePrefix ?? 'form.reserves') . '.post_entry_info')}}" method="POST">
     @csrf
     <!-- 基本情報 -->
     <div class="c-form__admin--col2 l-flex--items-start--md">
@@ -22,14 +22,14 @@
     </div>
 
     <div class="c-form__admin--half">
-      <label for="tel">携帯番号<span class="c-label--required">※必須</span></label>
-      <input type="tel" id="tel" name="tel" class="u-w-full-wide" value="{{old('tel', $reserve->tel)}}" placeholder="000-1234-5678">
+      <label for="tel">携帯番号（ハイフンなし）<span class="c-label--required">※必須</span></label>
+      <input type="tel" id="tel" name="tel" class="u-w-full-wide" value="{{old('tel', $reserve->tel)}}" placeholder="00012345678" >
     </div>
 
     <!-- 郵便番号・メールアドレス・領収書の名前・備考 -->
     <div class="c-form__admin--half">
-      <label for="zip">郵便番号（ハイフンなし）</label>
-      <input type="text" id="zip" name="zip" class="u-w-full-wide" value="{{old('zip', $reserve->zip)}}" placeholder="0000000" pattern="\d{7}" title="郵便番号は7桁の数字で入力してください。">
+      <label for="zip">郵便番号（ハイフンなし）<span class="c-label--required-black">※任意</span></label>
+      <input type="text" id="zip" name="zip" class="u-w-full-wide" value="{{old('zip', $reserve->zip)}}" placeholder="0000000">
     </div>
     
     <div class="c-form__admin--col2 l-flex--items-start--mdd">
@@ -43,11 +43,46 @@
       </div> --}}
     </div>
 
+    @if (isset($formAgency) && $formAgency->mileage_flg)
+      {{-- 代理店用予約フォーム：マイレージ番号・ローマ字表記のお名前 --}}
+      @php
+        $mileageDigits = $formAgency->mileageDigitList();
+        $mileageMaxlen = $mileageDigits ? max($mileageDigits) : $formAgency->mileage_maxlen;
+      @endphp
+      <div class="p-agency-mileage">
+        @if ($formAgency->mileage_note)
+          <p class="p-agency-mileage__note u-font--sm">※{{ $formAgency->mileage_note }}</p>
+        @endif
+        <div class="c-form__admin--col2 l-flex--items-start--md">
+          <div class="u-w-full-wide">
+            <label for="mileage_no">{{ $formAgency->mileageShortName() }}<span class="p-agency-mileage__sub u-font--xs">{{ $formAgency->mileageNameNote() }}（お持ちの方はご入力ください）</span></label>
+            <input type="text" id="mileage_no" name="mileage_no" class="u-w-full-wide" inputmode="numeric" autocomplete="off"
+              @if ($mileageMaxlen) maxlength="{{ $mileageMaxlen }}" placeholder="{{ str_repeat('0', $mileageMaxlen) }}" @endif
+              value="{{ old('mileage_no', $reserve->mileage_no) }}">
+            @error('mileage_no')
+              <p class="u-font--red u-font--sm p-agency-mileage__error">{{ $message }}</p>
+            @enderror
+          </div>
+          @if ($formAgency->mileage_roman_flg)
+          <div class="u-w-full-wide">
+            <label for="mileage_name_roman">ローマ字表記のお名前<span class="p-agency-mileage__sub u-font--xs">（姓と名の間にスペースを入れて下さい。例:KUKOU TARO）</span></label>
+            <input type="text" id="mileage_name_roman" name="mileage_name_roman" class="u-w-full-wide p-agency-mileage__roman" autocomplete="off" maxlength="50"
+              placeholder="KUKOU TARO" value="{{ old('mileage_name_roman', $reserve->mileage_name_roman) }}">
+            @error('mileage_name_roman')
+              <p class="u-font--red u-font--sm p-agency-mileage__error">{{ $message }}</p>
+            @enderror
+          </div>
+          @endif
+        </div>
+      </div>
+    @endif
+
+    {{-- 備考は使わないので非表示（一般・代理店とも） --}}
     <label for="note" style="display:none;">備考※領収書の宛名が必要な場合はこちらに記入ください</label>
     <textarea name="remarks" id="remarks" cols="50" rows="3" class="u-w-full-wide" style="display:none;">{{old('remarks', $reserve->remarks)}}</textarea>
 
     <div class="l-flex--center l-grid--gap1 u-mt3">
-      <button type="button" class="c-button__pagination--return" onclick="location.href='{{route('form.reserves.entry_date')}}';">入出庫日の選択に戻る</button>
+      <button type="button" class="c-button__pagination--return" onclick="location.href='{{route(($routePrefix ?? 'form.reserves') . '.entry_date')}}';">入出庫日の選択に戻る</button>
       <button type="button" onclick="submit();" class="c-button__pagination--next">次へ進む</button>
     </div>
   </form>
@@ -89,5 +124,11 @@ document.querySelectorAll('input').forEach(function(input) {
 @endpush
 @push('css')
 <style>
+  .p-agency-mileage { margin-bottom: 1rem; }
+  .p-agency-mileage__note { margin-bottom: .75rem; line-height: 1.6; }
+  .p-agency-mileage__sub { display: block; line-height: 1.6; }
+  .p-agency-mileage__error { margin-top: -0.75rem; margin-bottom: 1rem; }
+  .p-agency-mileage__roman { text-transform: uppercase; }
+  .p-agency-mileage__roman::placeholder { text-transform: none; }
 </style>
 @endpush

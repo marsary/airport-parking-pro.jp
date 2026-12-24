@@ -92,7 +92,11 @@
                 <td>{{$agency->person}}</td>
                 <td>{{$agency->email}}</td>
                 <td>
-                  <button class="c-button__edit button_select" onclick="openEditModal({{$agency->id}})">編集</button>
+                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <button class="c-button__edit button_select" onclick="openEditModal({{$agency->id}})">編集</button>
+                    <!-- この代理店の料金一覧へ -->
+                    <a href="{{ route('manage.master.agency_prices.index', ['agency_id' => $agency->id]) }}" class="c-button__edit" style="display: block; text-align: center; text-decoration: none; margin: 0;">料金確認</a>
+                  </div>
                 </td>
               </tr>
             @endforeach
@@ -279,4 +283,16 @@
   <script src="{{ asset('js/tableHeaderSort.js') }}"></script>
   <!-- 閉じるボタン -->
   <script src="{{ asset('js/close_button_toggle.js') }}"></script>
+@endpush
+@push('css')
+<style>
+  /* 代理店用予約フォームの設定（編集モーダル） */
+  .p-agency-form-setting { border: 1px solid #ddd; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+  .p-agency-form-setting__row { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+  .p-agency-form-setting__row > span { min-width: 120px; }
+  .p-agency-form-setting__url { font-size: 13px; color: #555; margin-bottom: 12px; word-break: break-all; }
+  .p-agency-form-setting__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px; }
+  .p-agency-form-setting__grid--3 { grid-template-columns: 2fr 1fr 1fr; }
+  .p-agency-form-setting__grid input[type=text] { width: 100%; }
+</style>
 @endpush

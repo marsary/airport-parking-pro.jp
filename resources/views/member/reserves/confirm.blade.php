@@ -146,6 +146,15 @@
           <td class="u-font-nowrap">{{number_format($reserve->price)}}円</td>
           <td class="--tax">({{ $reserve->getTaxTypeLabel(\App\Enums\TaxType::TEN_PERCENT->value) }})</td>
         </tr>
+        @if (!empty($reserve->season_price))
+        <tr>
+          <th>シーズン料金</th>
+          <td class="u-font-nowrap">{{number_format($reserve->season_price)}}円</td>
+          <td class="--quantity">1</td>
+          <td class="u-font-nowrap">{{number_format($reserve->season_price)}}円</td>
+          <td class="--tax">({{ $reserve->getTaxTypeLabel(\App\Enums\TaxType::TEN_PERCENT->value) }})</td>
+        </tr>
+        @endif
         @foreach ($reserve->dealGoodData as $dealGood)
           <tr>
             <th>{{$dealGood['name']}}</th>
@@ -184,10 +193,10 @@
       <div>{{number_format($reserve->total_tax_8)}}円</div>
       <div></div>
       <div>消費税10%</div>
-      <div>{{number_format($reserve->total_tax_10)}}円</div>
+      <div>{{number_format($reserve->total_tax_10 + ($reserve->season_price_tax ?? 0))}}円</div>
       <div></div>
       <div colspan="2" class="text-right">合計金額</div>
-      <div class="u-font--lg u-font--medium">{{number_format($reserve->total_price)}} <span>円</span></div>
+      <div class="u-font--lg u-font--medium">{{number_format($reserve->total_price + ($reserve->season_price ?? 0))}} <span>円</span></div>
       <div class="u-font--normal">（税抜）</div>
       <div class="u-font--lg u-font--medium l-grid--colspan2">{{number_format($reserve->totalCharge())}} <span>円</span></div>
       <div class="u-font--normal">（税込）</div>

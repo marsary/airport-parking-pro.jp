@@ -52,7 +52,7 @@ class ExtraPaymentManager
                 $this->deal->agency_id
             );
             // 追加料金を加えた料金と現在の支払額の差額を計算する
-            $price = $table->discountedSubTotal + $this->additionalCharge;
+            ['price' => $price] = $table->pricesWithAdditional($this->additionalCharge);
             // $tax = $table->tax + roundTax($table->taxType->rate() * $this->additionalCharge);
             $paidPrice = $this->deal->payment ? $this->deal->payment->price : 0;
 
@@ -86,8 +86,7 @@ class ExtraPaymentManager
 
             // 取引の料金情報を更新
             // 追加料金を加えた料金を再計算してセットする
-            $price = $table->discountedSubTotal + $this->additionalCharge;
-            $tax = $table->tax + roundTax($table->taxType->rate() * $this->additionalCharge);
+            ['price' => $price, 'tax' => $tax] = $table->pricesWithAdditional($this->additionalCharge);
             [
                 'total_price' => $total_price,
                 'total_tax' => $total_tax,
@@ -156,8 +155,7 @@ class ExtraPaymentManager
 
             // 取引の料金情報を更新
             // 追加料金を加えた料金を再計算してセットする
-            $price = $table->discountedSubTotal + $this->additionalCharge;
-            $tax = $table->tax + roundTax($table->taxType->rate() * $this->additionalCharge);
+            ['price' => $price, 'tax' => $tax] = $table->pricesWithAdditional($this->additionalCharge);
             [
                 'total_price' => $total_price,
                 'total_tax' => $total_tax,

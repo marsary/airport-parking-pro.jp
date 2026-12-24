@@ -67,7 +67,7 @@ class ReserveService
                 'tel' => $this->reserve->tel,
                 'email' => $this->reserve->email,
                 'used_num' => 1 + $this->member->used_num,
-            ])->save();
+            ] + $this->memberEnNameAttributes())->save();
 
         } else { // 新規作成
             $member = $this->reserve->member;
@@ -86,7 +86,7 @@ class ReserveService
                 'member_type_id' => MemberType::MEMBER_TYPE_NEW,
                 //     'name' => $this->reserve->name, // fillMember()で設定済み
                 //     'kana' => $this->reserve->kana, // fillMember()で設定済み
-                'en_name' => null,
+                'en_name' => $this->reserveEnName(),
                 //     'zip' => $this->reserve->zip, // fillMember()で設定済み
                 'address1' => null,
                 'address2' => null,
@@ -153,7 +153,8 @@ class ReserveService
         $this->deal = Deal::create([
             'member_id' => $this->member->id,
             'office_id' => config('const.commons.form_office_id'),
-            'agency_id' => Agency::NARITA_PREMIUM_ID,
+            // 代理店用予約フォームの予約はその代理店、それ以外はこれまでどおり固定
+            'agency_id' => ($this->reserve->agency_form && $this->reserve->agency_id) ? $this->reserve->agency_id : Agency::NARITA_PREMIUM_ID,
             'transaction_type' => TransactionType::PARKING->value,
             'payment_timing' => PaymentTiming::RECEPTION->value,
             'reservation_route' => null,
@@ -173,6 +174,8 @@ class ReserveService
             'num_members' => $this->reserve->num_members ?? 1,
             'name' => $this->reserve->name,
             'kana' => $this->reserve->kana,
+            'en_name' => $this->reserveEnName(),
+            'mileage_no' => $this->reserve->agency_form ? ($this->reserve->mileage_no ?: null) : null,
             'zip' => $this->reserve->zip,
             'tel' => $this->reserve->tel,
             'email' => $this->reserve->email,
@@ -189,7 +192,7 @@ class ReserveService
             'airline_id' => $this->reserve->airline_id,
             'member_car_id' => $this->memberCar->id,
             'receipt_address' => null,
-            'reserve_memo' => $this->setReserveMemoForOptionSelect($this->reserve->reserve_memo, $this->reserve->insurance, $this->reserve->carwash, $this->reserve->newsletter),
+            'reserve_memo' => $this->appendMileageMemo($this->setReserveMemoForOptionSelect($this->reserve->reserve_memo, $this->reserve->insurance, $this->reserve->carwash, $this->reserve->newsletter)),
             'reception_memo' => null,
             'remarks' => $this->reserve->remarks,
             'remind_mail_sent_flg' => 0,
@@ -206,6 +209,38 @@ class ReserveService
     }
 
 
+
+    /**
+     * ローマ字表記のお名前（代理店用予約フォームで入力された場合のみ）
+     */
+    private function reserveEnName(): ?string
+    {
+        if (!$this->reserve->agency_form) {
+            return null;
+        }
+        $enName = trim((string) $this->reserve->mileage_name_roman);
+        return $enName !== '' ? $enName : null;
+    }
+
+    /**
+     * 既存会員の更新：ローマ字表記のお名前が入力されたときだけ上書きする（空で消さない）
+     */
+    private function memberEnNameAttributes(): array
+    {
+        $enName = $this->reserveEnName();
+        return $enName !== null ? ['en_name' => $enName] : [];
+    }
+
+    /**
+     * 代理店用予約フォームで入力されたマイレージ番号を予約メモの末尾に追記（例：JAL:123456789）
+     */
+    public function appendMileageMemo(string $reserveMemo): string
+    {
+        if (!$this->reserve->agency_form || empty($this->reserve->mileage_memo)) {
+            return $reserveMemo;
+        }
+        return trim($reserveMemo . ' ' . $this->reserve->mileage_memo);
+    }
 
     public function setReserveMemoForOptionSelect(string|null $reserveMemo, bool $insurance, bool $carwash, bool $newsletter): string
     {

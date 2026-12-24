@@ -148,7 +148,12 @@ class RegiPaymentSummariesService
         $cashData = $results['cashData'];
 
         foreach ($parkingData as $parkingRow) {
-            $price = $parkingRow->price + roundTax((TaxType::TEN_PERCENT->rate() ?? 0) * $parkingRow->price);
+            if (Agency::pricesTaxIncluded($parkingRow->agency_id)) {
+                // 代理店料金を税込で持つ代理店：取引ごとに保存した消費税（税込−税抜）をそのまま足す
+                $price = (int) $parkingRow->price + (int) $parkingRow->tax;
+            } else {
+                $price = $parkingRow->price + roundTax((TaxType::TEN_PERCENT->rate() ?? 0) * $parkingRow->price);
+            }
             $paymentGoodsTable->addToRow(
                 '駐車料金',
                 $parkingRow->count,

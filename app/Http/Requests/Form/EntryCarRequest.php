@@ -28,13 +28,36 @@ class EntryCarRequest extends FormRequest
             'car_color_id' => 'nullable|exists:car_colors,id',
             'car_number' => 'nullable|numeric|digits_between:1,4',
             'airline_id' => 'required_with:flight_no|nullable',
-            'flight_no' => 'nullable', // ['nullable', new FlightNoDateRule],
+            'flight_no' => ['nullable', 'regex:/^[0-9]{1,4}$/'], // ['nullable', new FlightNoDateRule],
             'arrive_date' => 'nullable|date',
             'num_members' => 'nullable|numeric',
             'unload_time_plan' => 'nullable|date_format:H:i',
         ];
     }
 
+
+    /**
+     * ナンバー・到着便名：全角数字を半角に揃え、前後の空白を除く
+     */
+    protected function prepareForValidation(): void
+    {
+        $merge = [];
+        foreach (['car_number', 'flight_no'] as $key) {
+            if ($this->has($key) && $this->input($key) !== null) {
+                $merge[$key] = trim(mb_convert_kana((string) $this->input($key), 'ns'));
+            }
+        }
+        $this->merge($merge);
+    }
+
+    public function messages(): array
+    {
+        return [
+            'flight_no.regex' => '到着便名は1〜4桁の半角数字で入力してください。',
+            'car_number.numeric' => 'ナンバーは1〜4桁の半角数字で入力してください。',
+            'car_number.digits_between' => 'ナンバーは1〜4桁の半角数字で入力してください。',
+        ];
+    }
 
     public function attributes()
     {

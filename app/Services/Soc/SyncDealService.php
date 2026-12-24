@@ -95,6 +95,13 @@ class SyncDealService
         // この代理店は、「サンホームページ(公式HPWEB割)」
         $syncDealRecord->agId1 = self::AG_ID1;
         $syncDealRecord->agId2 = self::AG_ID2;
+
+        // 代理店用予約フォームの予約など、代理店マスタにSOC用代理店IDが設定されていればその値を使う
+        $agency = $syncDealRecord->deal->agency_id ? \App\Models\Agency::withTrashed()->find($syncDealRecord->deal->agency_id) : null;
+        if ($agency && $agency->soc_ag_id1) {
+            $syncDealRecord->agId1 = $agency->soc_ag_id1;
+            $syncDealRecord->agId2 = $agency->soc_ag_id2 ?? 0;
+        }
     }
 
     private function checkModelIdExists(SyncDealRecord $syncDealRecord, $modelClass, $columnName, $throw = false, ?int $columnId)
@@ -225,7 +232,7 @@ class SyncDealRecord
             'rsv_id1' => $this->deal->id, // 新システムの取引ID
             'group_type' => 0, // 0:非グループ固定 (0:非グループ, 1:代表, 2:メンバー)
             'rsv_id_group' => null , // グループID NULL固定
-            'o_id' => $this->deal->office_id, // 事業所ID（1:成田, 2:レッド等）
+            'o_id' => $this->socOfficeId(), // 事業所ID（1:成田, 2:レッド等）。プレミア扱いの代理店の予約は 5
             'member_flg' => $soc_member_flg, // 会員フラグ
             'u_id' => $soc_member_id, // 顧客ID（member_id）
             'rsv_date' => $this->deal->reserve_date, // 予約受付日時
@@ -279,16 +286,36 @@ class SyncDealRecord
     }
 
 
+    /**
+     * SOCへ送る事業所ID
+     * 予約データは成田（offices.id=1）のまま。プレミア扱いの代理店の予約だけ SOC 上はプレミア（5）として取り込む
+     */
+    private function socOfficeId(): int
+    {
+        $agency = $this->deal->agency_id ? \App\Models\Agency::withTrashed()->find($this->deal->agency_id) : null;
+        if ($agency && $agency->premier_flg) {
+            return SocOfficeId::MY_OFFICE_ID_PREMIER->value;
+        }
+        return $this->deal->office_id;
+    }
+
     public function getOptionInfos(string|null $reserveMemo): string
     {
         if(!$reserveMemo || empty(trim($reserveMemo))) {
             return '';
         }
 
+        // 代理店用予約フォームのマイレージ（例：JAL:123456789、JAL:123456789(KUKOU TARO)）は、お名前に空白があるので先に取り出す
+        $mileagePattern = '/(?<!\S)[A-Za-z0-9]+:[A-Za-z0-9]+(?:\([A-Z]+(?: [A-Z]+)*\))?(?!\S)/u';
+        preg_match_all($mileagePattern, (string) $reserveMemo, $matches);
+        $mileages = $matches[0];
+        $rest = preg_replace($mileagePattern, ' ', (string) $reserveMemo);
+
+        // オプション（H・W・メ希）を引き継ぐ
         $optionValues = ['H', 'W', 'メ希'];
-        $parts = preg_split('/\s+/u', trim((string) $reserveMemo));
+        $parts = preg_split('/\s+/u', trim($rest));
         $filteredParts = array_values(array_filter($parts, static fn ($part) => in_array($part, $optionValues, true)));
-        $optionInfos = implode(' ', $filteredParts);
+        $optionInfos = implode(' ', array_merge($filteredParts, $mileages));
 
         return trim($optionInfos);
     }

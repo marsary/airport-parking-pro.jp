@@ -4,6 +4,8 @@ let hourlyData = [];
 
 document.addEventListener('DOMContentLoaded', function () {
   const BASE_PATH = document.getElementById('base_path').value;
+  // 代理店用予約フォーム：満車適用なしの代理店は、空き情報をすべて空きで受け取る（判定はサーバー側）
+  const agencyCodeForLimit = () => (document.getElementById('agency_code')?.value || '');
   const priceRowsElem = document.getElementById('price_rows');
   const tableNumDaysElem = document.getElementById('num_days');
   const subTotalElem = document.getElementById('sub_total');
@@ -261,6 +263,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       const response = apiRequest.get(url, {
         start: info.startStr,
+        agency_code: agencyCodeForLimit(),
       })
 
       response.then(data => {
@@ -409,6 +412,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       const response = apiRequest.get(url, {
         start: info.startStr,
+        agency_code: agencyCodeForLimit(),
       })
 
       response.then(data => {
@@ -620,7 +624,7 @@ document.addEventListener('DOMContentLoaded', function () {
     removeTimeSelected()
     // 入庫日をAPIに送信
     const json = await apiRequest.get(BASE_PATH + "/form/calendar/load_hours",
-      {load_date:loadDate}
+      {load_date:loadDate, agency_code: agencyCodeForLimit()}
     )
 
     console.log(json); // `data.json()` の呼び出しで解釈された JSON データ

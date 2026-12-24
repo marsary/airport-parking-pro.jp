@@ -16,9 +16,13 @@ class PricesController extends Controller
         $agencyCode = $request->input('agency_code');
         $couponIds = [];
 
-        $agencyId = DB::table('agencies')->where('code', $agencyCode)->first()?->id;
+        // 代理店コードが空のときは代理店なし（空のまま検索すると code が NULL の代理店に一致してしまうため）
+        $agencyId = filled($agencyCode)
+            ? DB::table('agencies')->where('code', $agencyCode)->whereNull('deleted_at')->first()?->id
+            : null;
         $table = PriceTable::getPriceTable($loadDate, $unloadDate, $couponIds, $agencyId);
-        $seasonPriceData = SeasonPriceSettingService::getSeasonPrice($loadDate, $unloadDate);
+        // 代理店コード付きの場合は、代理店シーズン料金（全代理店共通）を使う
+        $seasonPriceData = SeasonPriceSettingService::getSeasonPrice($loadDate, $unloadDate, !empty($agencyId));
         return response()->json([
             'success' => true,
             'data' => [

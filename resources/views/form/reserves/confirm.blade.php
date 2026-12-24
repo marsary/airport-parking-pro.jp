@@ -7,7 +7,7 @@
 @include('include.messages.errors')
 
 <div class="p-user-input__inner">
-  <form action="{{route('form.reserves.store')}}" method="POST" id="reserveForm">
+  <form action="{{route(($routePrefix ?? 'form.reserves') . '.store')}}" method="POST" id="reserveForm">
     @csrf
     <div class="c-title__table">予約情報</div>
     <table class="l-table-confirm l-table-confirm--stable l-table-confirm--3pairs">
@@ -87,6 +87,20 @@
         <th class="l-table-confirm__col-key">郵便番号</th>
         <td class="l-table-confirm__col-val">{{$reserve->zip}}{{--111-0000--}}</td>
       </tr>
+      @if (isset($formAgency) && $formAgency->mileage_flg)
+      {{-- 代理店用予約フォーム：マイレージ番号・ローマ字表記のお名前 --}}
+      <tr>
+        <th class="l-table-confirm__col-key">{{ $formAgency->mileageShortName() }}</th>
+        @if ($formAgency->mileage_roman_flg)
+        <td class="l-table-confirm__col-val">{{ $reserve->mileage_no ?: '入力なし' }}</td>
+        <th class="l-table-confirm__col-key">ローマ字表記のお名前</th>
+        <td class="l-table-confirm__col-val">{{ $reserve->mileage_name_roman }}</td>
+        @else
+        <td class="l-table-confirm__value l-table-confirm__value--long" colspan="3">{{ $reserve->mileage_no ?: '入力なし' }}</td>
+        @endif
+      </tr>
+      @endif
+      {{-- 備考は使わないので非表示 --}}
       <tr style="display:none;">
         <th class="l-table-confirm__col-key">備考</th>
         <td class="l-table-confirm__value l-table-confirm__value--long" colspan="3">{{$reserve->remarks}}</td>
@@ -246,7 +260,7 @@
 
     <!--  -->
     <div class="c-button-group__form u-mt3">
-    <button type="button" id="returnButton" onclick="location.href='{{route('form.reserves.option_select')}}';" class="c-button__pagination--return">前のページに戻る</button>
+    <button type="button" id="returnButton" onclick="location.href='{{route(($routePrefix ?? 'form.reserves') . '.option_select')}}';" class="c-button__pagination--return">前のページに戻る</button>
       <button type="submit" id="submitButton" class="c-button__pagination--next">予約を完了する</button>
     </div>
   </form>

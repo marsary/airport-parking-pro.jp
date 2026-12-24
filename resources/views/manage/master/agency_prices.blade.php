@@ -55,7 +55,20 @@
 
         <!-- 中段　料金表一覧 -->
         <div class="u-mb1">
-          <h2 class="c-title__lv2 l-flex--sb">登録済み 代理店 適用料金表一覧<span class="close_button c-button__close">閉じる</span></h2>
+          <h2 class="c-title__lv2 l-flex--sb">
+            @if ($selectedAgency)
+              {{ $selectedAgency->name }}{{ $selectedAgency->branch ? '　' . $selectedAgency->branch : '' }} の適用料金表一覧
+            @else
+              登録済み 代理店 適用料金表一覧
+            @endif
+            <span class="close_button c-button__close">閉じる</span>
+          </h2>
+          @if (request()->filled('agency_id'))
+            <p style="margin-bottom: 16px; display: flex; gap: 24px;">
+              <a href="{{ route('manage.master.agencies.index') }}" style="text-decoration: underline;">&lt; 代理店マスタに戻る</a>
+              <a href="{{ route('manage.master.agency_prices.index') }}" style="text-decoration: underline;">すべての代理店の料金を表示</a>
+            </p>
+          @endif
           <!-- 検索フォーム -->
           <div class="is-active">
             <table class="l-table-list u-mb2">
@@ -70,7 +83,7 @@
               <tbody class="l-table-list__body">
                 @foreach ($agencyPrices as $agencyPrice)
                   <tr>
-                    <td>{{$agencyPrice->agency->name}}</td>
+                    <td>{{$agencyPrice->agency->name}}<br /><span class="u-font--sm">（{{ $agencyPrice->agency->price_tax_included_flg ? '税込で登録' : '税抜で登録' }}）</span></td>
                     <td>
                       {{$agencyPrice->start_date->format("Y/m/d")}} ～<br />{{$agencyPrice->end_date->format("Y/m/d")}}
                       {{--  2021/01/01～2021/12/31  --}}
@@ -81,6 +94,11 @@
                     </td>
                   </tr>
                 @endforeach
+                @if ($agencyPrices->isEmpty())
+                  <tr>
+                    <td colspan="4" style="text-align: center; padding: 24px 0;">料金が登録されていません。下の「新規登録」から登録してください。</td>
+                  </tr>
+                @endif
                 {{-- <tr>
                   <td>HIS なんば支店</td>
                   <td>2021/01/01～2021/12/31</td>

@@ -80,6 +80,7 @@ class AgenciesController extends Controller
                 'payment_destination' => $request->{$recordKey}['payment_destination'],
                 'memo' => $request->{$recordKey}['memo'],
                 'restriction_apply_flag' => $request->{$recordKey}['restriction_apply_flag'],
+                'price_tax_included_flg' => (int) ($request->{$recordKey}['price_tax_included_flg'] ?? 0),
                 'monthly_fixed_cost_flag' => $request->{$recordKey}['monthly_fixed_cost_flag'],
                 'monthly_fixed_cost' => $request->{$recordKey}['monthly_fixed_cost'],
                 'incentive_flag' => $request->{$recordKey}['incentive_flag'],
@@ -96,6 +97,7 @@ class AgenciesController extends Controller
                 $campaignPath = UploadService::saveFile($request->file("{$recordKey}.campaign_image"), '/agencies/' . $agency->id);
                 $agency->campaign_image = $campaignPath;
             }
+            $agency->fill($this->reserveFormAttributes($request, $recordKey));
             $agency->save();
         });
 
@@ -143,15 +145,40 @@ class AgenciesController extends Controller
             'payment_destination' => $request->{$recordKey}['payment_destination'],
             'memo' => $request->{$recordKey}['memo'],
             'restriction_apply_flag' => $request->{$recordKey}['restriction_apply_flag'],
+            'price_tax_included_flg' => (int) ($request->{$recordKey}['price_tax_included_flg'] ?? 0),
             'monthly_fixed_cost_flag' => $request->{$recordKey}['monthly_fixed_cost_flag'],
             'monthly_fixed_cost' => $request->{$recordKey}['monthly_fixed_cost'],
             'incentive_flag' => $request->{$recordKey}['incentive_flag'],
             'incentive' => $request->{$recordKey}['incentive'],
             'banner_comment_set' => $request->{$recordKey}['banner_comment_set'],
             'title_set' => $request->{$recordKey}['title_set'],
-        ])->save();
+        ])->fill($this->reserveFormAttributes($request, $recordKey))->save();
 
         return redirect()->back();
+    }
+
+    /**
+     * 代理店用予約フォームの設定項目
+     */
+    private function reserveFormAttributes(AgencyRequest $request, string $recordKey): array
+    {
+        $input = $request->input($recordKey, []);
+        $mileageFlg = (int) ($input['mileage_flg'] ?? 0);
+
+        return [
+            'reserve_form_flg' => (int) ($input['reserve_form_flg'] ?? 0),
+            'premier_flg' => (int) ($input['premier_flg'] ?? 0),
+            'reception_name' => $input['reception_name'] ?? null,
+            'mileage_flg' => $mileageFlg,
+            'mileage_name' => $input['mileage_name'] ?? null,
+            'mileage_memo_prefix' => $input['mileage_memo_prefix'] ?? null,
+            'mileage_maxlen' => ($input['mileage_maxlen'] ?? '') !== '' ? (int) $input['mileage_maxlen'] : null,
+            'mileage_roman_flg' => (int) ($input['mileage_roman_flg'] ?? 0),
+            'mileage_note' => ($input['mileage_note'] ?? '') !== '' ? $input['mileage_note'] : null,
+            'mileage_digits' => ($input['mileage_digits'] ?? '') !== '' ? preg_replace('/\s+/', '', $input['mileage_digits']) : null,
+            'soc_ag_id1' => ($input['soc_ag_id1'] ?? '') !== '' ? (int) $input['soc_ag_id1'] : null,
+            'soc_ag_id2' => ($input['soc_ag_id2'] ?? '') !== '' ? (int) $input['soc_ag_id2'] : null,
+        ];
     }
 
 

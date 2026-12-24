@@ -137,7 +137,10 @@ class PaymentSummaryRepository implements PaymentSummaryRepositoryInterface
             ->where('payment_date', '>=', $startDate)
             ->where('payment_date', '<=', $endDate)
             ->join('deals', 'deals.id', '=', 'payments.deal_id')
-            ->select('deals.agency_id', DB::raw('count(*) as count'), DB::raw('SUM(payments.price) as price'))
+            // 駐車料金の消費税（支払の消費税合計 − 商品の消費税）。税込で料金を持つ代理店の集計に使う
+            ->leftJoinSub(Payment::goodsTaxSubQuery(), 'pg_tax', 'pg_tax.payment_id', '=', 'payments.id')
+            ->select('deals.agency_id', DB::raw('count(*) as count'), DB::raw('SUM(payments.price) as price'),
+                DB::raw('SUM(payments.total_tax - COALESCE(pg_tax.goods_tax, 0)) as tax'))
             ->groupBy('deals.agency_id')
             ->get();
 

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Forms;
 
+use App\Enums\LimitOverStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Agency;
 use App\Services\FormCalendar\FullLimitDateService;
 use App\Services\ParkingLimitTimeChecker;
 use Carbon\Carbon;
@@ -23,9 +25,22 @@ class FormCalendarController extends Controller
         $maxDate = $minDate->copy()->addMonths(config('const.commons.reserve_cal_month_periods'))->subDay();
 
         $checker = new FullLimitDateService($startDate, $endDate);
+        // 代理店用予約フォームで満車適用なしの代理店は、満車を表示しない（すべて空き）
+        $ignoreFullLimit = Agency::ignoresFullLimitByCode($request->query('agency_code'));
         $eventData = [];
         foreach ($checker->getCalendar() as $date => $limitData) {
             $currentDate = Carbon::parse($date);
+            if ($ignoreFullLimit) {
+                $vacant = LimitOverStatus::VACANT->label();
+                $limitData = [
+                    'load_date' => $vacant,
+                    'unload_date' => $vacant,
+                    'cross_time' => $vacant,
+                    'canCheckIn' => true,
+                    'canCheckOut' => true,
+                    'canCrossTime' => true,
+                ];
+            }
 
             // 23時までは、翌日の予約を可能とします。
             // ※当日予約はできません。
@@ -63,14 +78,17 @@ class FormCalendarController extends Controller
         $loadDate = Carbon::parse($loadDate);
 
         $checker = new ParkingLimitTimeChecker($loadDate);
+        // 代理店用予約フォームで満車適用なしの代理店は、時間帯もすべて空きとして表示
+        $ignoreFullLimit = Agency::ignoresFullLimitByCode($request->input('agency_code'));
+        $label = fn (LimitOverStatus $status) => ($ignoreFullLimit ? LimitOverStatus::VACANT : $status)->label();
         $hourlyData = [];
         foreach ($checker->checkLoadHours() as $hour => $hourResult) {
             $hourlyData[$hour] = [
-                'status' => $hourResult['hourVacant']->label(),
-                '00' => $hourResult['qurterResults']['00']->label(),
-                '15' => $hourResult['qurterResults']['15']->label(),
-                '30' => $hourResult['qurterResults']['30']->label(),
-                '45' => $hourResult['qurterResults']['45']->label(),
+                'status' => $label($hourResult['hourVacant']),
+                '00' => $label($hourResult['qurterResults']['00']),
+                '15' => $label($hourResult['qurterResults']['15']),
+                '30' => $label($hourResult['qurterResults']['30']),
+                '45' => $label($hourResult['qurterResults']['45']),
             ];
         }
 

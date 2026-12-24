@@ -5,7 +5,12 @@
     @include('include.form.gtm.head')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    @if (isset($formAgency))
+    <title>{{ $formAgency->form_display_name }}｜{{ $formAgency->form_reception_name }} 予約受付</title>
+    <meta name="robots" content="noindex">
+    @else
     <title>成田空港駐車場 サンパーキング成田店</title>
+    @endif
 
     <!-- description -->
     <meta name="description" content="" />
@@ -21,7 +26,7 @@
     {{--  <link href="https://fonts.googleapis.com/css?family=Reem+Kufi" rel="stylesheet">  --}}
 
     <!-- css -->
-    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}" rel="stylesheet">
     <link href="{{ asset('css/form/style.css') }}" rel="stylesheet">
     <!-- web slides -->
     <!-- CSS WebSlides -->
@@ -30,6 +35,8 @@
     <link rel="stylesheet" type='text/css' media='all' href="{{ asset('css/svg-icons.css') }}">
     <link rel="stylesheet" type='text/css' href="{{ asset('css/app.css') }}">
     @stack('css')
+    @if (isset($formAgency))
+    @endif
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">

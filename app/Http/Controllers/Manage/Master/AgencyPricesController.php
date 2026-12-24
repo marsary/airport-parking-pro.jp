@@ -14,6 +14,10 @@ class AgencyPricesController extends Controller
     public function index(Request $request)
     {
         $query = Agency::where('office_id', config('const.commons.office_id'))
+            // 代理店マスタの「料金確認」から来た場合は、その代理店だけに絞る
+            ->when($request->input('agency_id'), function($query, $agencyId){
+                $query->where('id', $agencyId);
+            })
             ->when($request->input('company_name'), function($query, $search){
                 $query->where('name', 'LIKE', '%' . $search . '%');
             })
@@ -33,9 +37,13 @@ class AgencyPricesController extends Controller
         $agencyPrices = AgencyPrice::whereIn('agency_id', $agencies->pluck('id')->toArray())
             ->orderBy('start_date', 'desc')->get();
 
+        // 「料金確認」で選ばれた代理店（見つからない場合は null）
+        $selectedAgency = $request->filled('agency_id') ? $agencies->first() : null;
+
         return view('manage.master.agency_prices', [
             'agencies' => $agencies,
             'agencyPrices' => $agencyPrices,
+            'selectedAgency' => $selectedAgency,
         ]);
     }
 

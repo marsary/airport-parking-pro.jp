@@ -28,13 +28,13 @@
                     <div>
                         <div class="c-title__calendar" id="left_calendar1_title"></div>
                     </div>
-                    <div class="calendar_section">
-                        <div class="prev_button">
-                            <button type="button" id="cal1_prev">◀</button>
+                    <div class="calendar_section c-calendar-reserve">
+                        <div class="prev_button c-calendar-reserve__prev">
+                            <button type="button" id="cal1_prev" class="c-calendar-reserve__button">◀</button>
                         </div>
                         <div id='calendar1'></div>
-                        <div class="next_button">
-                            <button type="button" id="cal1_next">▶</button>
+                        <div class="next_button c-calendar-reserve__next">
+                            <button type="button" id="cal1_next" class="c-calendar-reserve__button">▶</button>
                         </div>
                     </div>
                 </div>
@@ -44,13 +44,13 @@
                     <div>
                         <div class="c-title__calendar" id="left_calendar2_title"></div>
                     </div>
-                    <div class="calendar_section">
-                        <div class="prev_button">
-                            <button type="button" id="cal2_prev">◀</button>
+                    <div class="calendar_section c-calendar-reserve">
+                        <div class="prev_button c-calendar-reserve__prev">
+                            <button type="button" id="cal2_prev" class="c-calendar-reserve__button">◀</button>
                         </div>
                         <div id='calendar2'></div>
-                        <div class="next_button">
-                            <button type="button" id="cal2_next">▶</button>
+                        <div class="next_button c-calendar-reserve__next">
+                            <button type="button" id="cal2_next" class="c-calendar-reserve__button">▶</button>
                         </div>
                     </div>
                 </div>
@@ -227,7 +227,7 @@
                 </div>
 
                 <!-- 駐車料金合計 -->
-                <div class="u-border--all u-border--radius p-input-user-total-parking-charges">
+                <div class="u-border--all u-border--radius p-input-user-total-parking-charges u-pt2 u-pb2">
                     <p class="u-font--24 text-center">駐車料金合計</p>
                     <div class="p-input-user-total-parking-charges__inner">
                         <div class="p-input-user-total-parking-charges__head">
@@ -257,18 +257,6 @@
                                 <div type="button" class="p-input-user-total-parking-charges__detail-close-button" id="close_button"><img src="{{ asset('images/icon/closeButton.svg') }}" width="15" height="15" /></div>
                             </div>
                             <div id="price_rows" class="p-input-user-total-parking-charges__detail-list">
-                                {{-- <div>10/10(水)</div>
-                <div>¥1,000-</div>
-                <div>10/11(木)</div>
-                <div>¥1,000-</div>
-                <div>10/12(金)</div>
-                <div>¥1,500-</div>
-                <div>10/13(土)</div>
-                <div>¥2,000-</div>
-                <div>10/14(日)</div>
-                <div>¥2,000-</div>
-                <div>10/15(月)</div>
-                <div>¥300-</div>  --}}
                             </div>
                             <div class="p-input-user-total-parking-charges__detail-total">
                                 <div id="num_days"></div>
@@ -305,142 +293,4 @@
 <script src="{{ asset('js/commons/entry_date.js') }}"></script>
 <script>
 </script>
-@endpush
-@push('css')
-<style>
-    .calendar_section {
-        position: relative;
-        display: flex;
-        align-items: center;
-        padding: 0 30px;
-    }
-
-    .prev_button {
-        position: absolute;
-        left: 0;
-    }
-
-    .next_button {
-        position: absolute;
-        right: 0;
-    }
-
-  {{--  単数月用  --}}
-
-  .fc .fc-scrollgrid {
-    border-left-width: 0px;
-  }
-
-  table.fc-col-header {
-    padding-top: 8px;
-    border-spacing: 4px;
-    border-collapse: separate;
-  }
-
-  table.fc-col-header tr {
-    height: 25px;
-  }
-
-  table.fc-scrollgrid-sync-table {
-    border-spacing: 4px;
-    border-collapse: separate;
-  }
-
-  {{--  複数月用  --}}
-  {{--  .fc-multimonth-title {
-    display: none;
-  }  --}}
-
-  {{--  div.fc-multimonth-month {
-    padding: 8px 10px 8px !important;
-  }  --}}
-
-  {{--  table.fc-multimonth-daygrid-table {
-    border-spacing: 4px;
-    border-collapse: separate;
-  }  --}}
-
-  {{--  table.fc-multimonth-header-table {
-    border-spacing: 4px;
-    border-collapse: separate;
-  }
-
-  table.fc-multimonth-header-table tr {
-    height: 25px;
-  }  --}}
-
-    .fc-day-disabled {
-        border: none !important;
-        background-color: #fff !important;
-    }
-
-    .fc-daygrid-day {
-        background-color: #eee;
-        text-align: center;
-        height: 90px !important;
-    }
-
-    .fc-day.fc-day-today.fc-daygrid-day:not(.day_full),
-    .fc-day.fc-day-future.fc-daygrid-day:not(.day_full) {
-        cursor: pointer;
-    }
-
-    .fc-daygrid-day-events {
-        margin: 5px;
-    }
-
-    .fc-col-header-cell.fc-day {
-        background-color: black;
-        color: #fff;
-    }
-
-    .fc-col-header-cell.fc-day.fc-day-sat {
-        background-color: #1f6aaa;
-    }
-
-    .fc-col-header-cell.fc-day.fc-day-sun {
-        background-color: #d82528;
-    }
-
-    a.fc-col-header-cell-cushion {
-        padding: 10px !important;
-    }
-
-    .fc-daygrid-day-events::after,
-    .fc-daygrid-day-events::before,
-    .fc-daygrid-event-harness::after,
-    .fc-daygrid-event-harness::before {
-        content: none;
-    }
-
-    a.fc-daygrid-day-number {
-        display: block;
-        width: 100%;
-    }
-
-    .fc .fc-daygrid-day-top {
-        margin-top: 3px;
-    }
-
-    .time_label_cell {
-      cursor: pointer;
-    }
-
-    .day_selected,
-    .time_selected {
-      border-color: rgb(167, 207, 249) !important;
-      background-color: rgb(167, 207, 249) !important;
-    }
-    .fc-h-event .fc-event-title {
-        display: inline-block;
-        left: 0px;
-        max-width: 100%;
-        overflow: hidden;
-        right: 0px;
-        vertical-align: top;
-        /* ここを追加 */
-        font-weight: bold;
-        color: #24a12c;
-    }
-</style>
 @endpush

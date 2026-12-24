@@ -60,6 +60,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirect()->route('form.reserves.entry_date')->with('failure', $message);
             }
 
+            if ($request->is('agency', 'agency/*')) {
+                // 代理店用予約フォーム：最初の画面（代理店コードはセッションに残っていればそのまま）へ
+                return redirect()->route('agency.reserves.entry_date')->with('failure', $message);
+            }
+
             if ($request->is('reserves', 'reserves/*')) {
                 return redirect()->route('reserves.entry_date')->with('failure', $message);
             }

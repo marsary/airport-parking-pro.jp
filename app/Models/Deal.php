@@ -44,6 +44,8 @@ class Deal extends Model
         'num_members',
         'name',
         'kana',
+        'en_name',
+        'mileage_no',
         'zip',
         'tel',
         'email',

@@ -85,6 +85,11 @@ class EntryDateRequest extends FormRequest
     public function withValidator(\Illuminate\Contracts\Validation\Validator $validator)
     {
         $validator->after(function ($validator) {
+            // 代理店用予約フォームで、満車適用なしの代理店は満車の制約を受けない
+            if ($this->routeIs('agency.*') && \App\Models\Agency::ignoresFullLimitByCode(session('agency_reserve_corp'))) {
+                return;
+            }
+
             try {
                 $start = Carbon::parse($this->load_date);
                 $end   = Carbon::parse($this->unload_date_plan);

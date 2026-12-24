@@ -16,6 +16,7 @@
           </summary>
           <ul class="p-header-menu__list">
             <li class="p-header-menu__user">{{ $user->name }}</li>
+            <li><a href="{{ route('manage.users.create') }}" class="p-header-menu__item">新規登録</a></li>
             <li><a href="{{ route('manage.password.edit') }}" class="p-header-menu__item">パスワード変更</a></li>
             <li>
               <form method="POST" action="{{ route('manage.logout') }}">

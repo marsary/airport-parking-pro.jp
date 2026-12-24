@@ -4,6 +4,7 @@ use App\Http\Controllers\Manage\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Manage\Auth\NewPasswordController;
 use App\Http\Controllers\Manage\Auth\PasswordController;
 use App\Http\Controllers\Manage\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Manage\UsersController;
 use Illuminate\Support\Facades\Route;
 
 // 管理用のルーティング
@@ -42,6 +43,13 @@ Route::prefix('manage')->name('manage.')->group(function () {
 
         Route::put('password', [PasswordController::class, 'update'])
                     ->name('password.update');
+
+        // ユーザー（スタッフ）新規登録
+        Route::get('users/create', [UsersController::class, 'create'])
+                    ->name('users.create');
+
+        Route::post('users', [UsersController::class, 'store'])
+                    ->name('users.store');
     });
 
 });

@@ -51,10 +51,16 @@ trait HeaderInfo
         $goodCategoryIds = array_filter($monthlySalesTargets->pluck('good_category_id')->toArray());
         $monthlySalesTargetMap = getKeyMapCollection($monthlySalesTargets, 'order');
 
-        $salesTotal = Payment::where('office_id', $officeId)
-            ->whereDate('payment_date', $today)
-            ->selectRaw('SUM(demand_price) AS demand_price')
-            ->selectRaw('SUM(price) AS price')
+        // 駐車料金：これまでどおり税抜の合計×10%（切り捨て）で税込にする。
+        // ただし代理店料金を税込で持つ代理店の分は、取引ごとに保存した消費税（税込−税抜）をそのまま足す
+        $salesTotal = Payment::where('payments.office_id', $officeId)
+            ->whereDate('payments.payment_date', $today)
+            ->leftJoin('deals', 'deals.id', '=', 'payments.deal_id')
+            ->leftJoin('agencies', 'agencies.id', '=', 'deals.agency_id')
+            ->leftJoinSub(Payment::goodsTaxSubQuery(), 'pg_tax', 'pg_tax.payment_id', '=', 'payments.id')
+            ->selectRaw('SUM(payments.demand_price) AS demand_price')
+            ->selectRaw('SUM(CASE WHEN agencies.price_tax_included_flg = 1 THEN 0 ELSE payments.price END) AS price')
+            ->selectRaw('SUM(CASE WHEN agencies.price_tax_included_flg = 1 THEN payments.price + payments.total_tax - COALESCE(pg_tax.goods_tax, 0) ELSE 0 END) AS parking_tax_included_total')
             ->first();
             // ->sum('demand_price', 'price');
 
@@ -79,7 +85,7 @@ trait HeaderInfo
         );
         $stats->rows[MonthlySalesTarget::PARKING_FEE] = new HeaderInfoStatsRow(
             '駐車料金',
-            roundTax(TaxType::TEN_PERCENT->rate() * $salesTotal->price + $salesTotal->price),
+            roundTax(TaxType::TEN_PERCENT->rate() * $salesTotal->price + $salesTotal->price) + (int) $salesTotal->parking_tax_included_total,
             Arr::get( $monthlySalesTargetMap, MonthlySalesTarget::PARKING_FEE)?->sales_target_per_day
         );
 

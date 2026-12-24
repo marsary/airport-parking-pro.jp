@@ -16,7 +16,13 @@
     <p class="text-center u-font--bold u-font--18 u-mb1">ご予約の変更やご不明な点がありましたら、お気軽にお問い合わせください。</p>
     <p class="text-center u-font--bold u-mb2 u-font--18">サン予約センター<br>TEL.0476-33-1123<br>［受付時間］9:00〜18:00</p>
     <!-- 画面を閉じる -->
-    <button class="c-button__select button_select c-button" onclick="location.href='{{route('form.reserves.entry_date')}}';">画面を閉じる</button>
+    @if (isset($formAgency))
+      {{-- 代理店用予約フォーム：タブ（ウィンドウ）を閉じる。ブラウザの制限で閉じられない場合は案内を表示 --}}
+      <button type="button" class="c-button__select button_select c-button" onclick="closeAgencyWindow()">画面を閉じる</button>
+      <p id="closeWindowMessage" class="text-center u-mt1" style="display: none;">お手数ですが、ブラウザのタブ（ウィンドウ）を閉じて終了してください。</p>
+    @else
+      <button class="c-button__select button_select c-button" onclick="location.href='{{route(($routePrefix ?? 'form.reserves') . '.entry_date')}}';">画面を閉じる</button>
+    @endif
     <img class="p-user-input-complete__image" src="{{ asset('images/reserve/airplane_thankspage.png') }}" width="100%" height="auto" alt="空港の画像" class="is-block u-horizontal-auto">
     <div class="p-user-input-complete__after"></div>
   </div>
@@ -27,6 +33,17 @@
 @push("scripts")
 @include('include.form.gtm.reservation_complete')
 <script>
+  // 代理店用予約フォーム：画面を閉じる
+  // ブラウザは、スクリプトで開いたタブ（window.open）以外は閉じられないため、閉じられなかったら案内を出す
+  function closeAgencyWindow() {
+    window.close();
+    setTimeout(function () {
+      if (!window.closed) {
+        document.getElementById('closeWindowMessage').style.display = 'block';
+      }
+    }, 300);
+  }
+
   function closeOrRedirect() {
     window.close(); // 画面を閉じる
     // もし画面が閉じられない場合は、トップページにリダイレクトする

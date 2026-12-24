@@ -15,6 +15,15 @@ class ReserveForm extends ReserveFormBase
     public bool $carwash = true;
     public bool $newsletter = true;
 
+    /** 代理店用予約フォームからの予約か（代理店用コントローラーだけが true にする） */
+    public bool $agency_form = false;
+    /** マイレージ番号（代理店用予約フォームのみ） */
+    public $mileage_no;
+    /** ローマ字表記のお名前（代理店の設定で入力させる場合のみ。例：KUKOU TARO）。取引・会員の en_name に保存 */
+    public $mileage_name_roman;
+    /** 予約メモに書き込むマイレージ（例：JAL:123456789） */
+    public $mileage_memo;
+
 
     function __construct()
     {
