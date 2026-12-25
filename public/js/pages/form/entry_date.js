@@ -516,11 +516,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
+  // 入庫日カレンダーの◀▶に合わせて、出庫日カレンダーも同じ月にする（出庫日カレンダーの◀▶では入庫日カレンダーは動かさない）
+  function syncCal2WithCal1() {
+    calendar2.gotoDate(calendar1.view.currentStart);
+  }
   document.getElementById('cal1_prev').addEventListener('click', function() {
     calendar1.prev();
+    syncCal2WithCal1();
   });
   document.getElementById('cal1_next').addEventListener('click', function() {
     calendar1.next();
+    syncCal2WithCal1();
   });
   document.getElementById('cal2_prev').addEventListener('click', function() {
     calendar2.prev();
