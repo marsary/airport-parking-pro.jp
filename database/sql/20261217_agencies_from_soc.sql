@@ -10,6 +10,7 @@
 -- 2026/12/24 午後 変更：JMBお得意様番号・ローマ字の入力欄は ID 8（JALマイレージ）だけに表示
 --   ID 14（日本航空株式会社）はマイレージ入力なし
 --   ID 9（WELBOX）は WELBOX会員番号の入力欄を非表示（mileage_flg = 0。設定は残してあるので、表示するときは 1 にするだけ）
+--   ID 24（HIS）は満車設定を適用しない（restriction_apply_flag = 0）。ほかの代理店は適用
 --
 -- 内容
 --   ・ID 1 は一般の予約（/form・/reserves）が使う代理店のため、削除せず「サンパーキング公式HP（WEB割）」に更新
@@ -69,7 +70,7 @@ VALUES
   (21, 1, 'JTBエスコート商品販売事業部(首都圏)', 'jtb-med2024', 'SOC代理店ID:1075 1045-845', 'JTBエスコート商品販売事業部(首都圏)', 'agencies/21/jtb-med2024.jpg', 0, 'SOCの割引率：35%（シーズン35%）、料金表：35-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 1045, 845, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1075
   (22, 1, 'サンパーキング成田店 sun_lp202507', 'sun_lp202507', 'SOC代理店ID:1082 6033-802', 'サンパーキング成田店', 'agencies/22/sun_office.png', 0, 'SOCの割引率：20%（シーズン20%）、料金表：30-300', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 6033, 802, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1082
   (23, 1, 'サンパーキング成田店 sun_line202507', 'sun_line202507', 'SOC代理店ID:1083 6033-803', 'サンパーキング成田店', 'agencies/23/sun_office.png', 0, 'SOCの割引率：20%（シーズン20%）、料金表：30-300', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 6033, 803, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1083
-  (24, 1, 'HIS成田空港9つのポイント', 'his-naritapoint2026', 'SOC代理店ID:1084 1008-663', 'HIS成田空港9つのポイント', 'agencies/24/his-naritapoint2026.png', 0, 'SOCの割引率：0%（シーズン0%）、料金表：35-300', 1, 0, 0, 1, 1, 0, NULL, NULL, NULL, 1008, 663, 0, NULL, NULL, 1, NOW(), NOW());  -- SOC agency_id 1084
+  (24, 1, 'HIS成田空港9つのポイント', 'his-naritapoint2026', 'SOC代理店ID:1084 1008-663', 'HIS成田空港9つのポイント', 'agencies/24/his-naritapoint2026.png', 0, 'SOCの割引率：0%（シーズン0%）、料金表：35-300', 0, 0, 0, 1, 1, 0, NULL, NULL, NULL, 1008, 663, 0, NULL, NULL, 1, NOW(), NOW());  -- SOC agency_id 1084
 
 -- 5. 次に登録する代理店のIDを 25 から
 ALTER TABLE `agencies` AUTO_INCREMENT = 25;
