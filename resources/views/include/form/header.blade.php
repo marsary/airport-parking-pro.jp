@@ -2,8 +2,10 @@
   <div class="l-header-user__left">
   @if (isset($formAgency))
     {{-- 代理店用予約フォーム（2026/12/21 デザイン）
-         代理店ロゴ（未登録ならサンパーキングのロゴ）／受付店舗「〜 予約受付」／代理店名（agencies.name。上段17文字・下段13文字） --}}
-    <img src="{{ $formAgency->logo_url ?: asset('images/logo/logo.png') }}" width="100%" alt="{{ $formAgency->form_display_name }}" class="l-header-user__left--logo">
+         代理店ロゴ（未登録の代理店はロゴを出さず名前だけ）／受付店舗「〜 予約受付」／代理店名（agencies.name。上段17文字・下段13文字） --}}
+    @if ($formAgency->logo_url)
+    <img src="{{ $formAgency->logo_url }}" width="100%" alt="{{ $formAgency->form_display_name }}" class="l-header-user__left--logo">
+    @endif
     <p class="l-header-user__left--title">{{ $formAgency->form_reception_name }} 予約受付</p>
     <p class="u-font--medium l-header-user__left--text">{!! collect($formAgency->headerNameLines())->map(fn ($line) => e($line))->implode('<br>') !!}</p>
   @else
