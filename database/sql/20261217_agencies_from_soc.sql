@@ -7,6 +7,10 @@
 -- 2026/12/24 版（テスト・本番用）：開発環境で流した差分（ロゴ・マイレージ・JMB・ID 11 の名前・税込フラグ）をすべて取り込み済み
 --   テスト・本番では 20261222_agency_logos.sql／20261222_agency_mileage_roman.sql は流さなくてよい
 --
+-- 2026/12/24 午後 変更：JMBお得意様番号・ローマ字の入力欄は ID 8（JALマイレージ）だけに表示
+--   ID 14（日本航空株式会社）はマイレージ入力なし
+--   ID 9（WELBOX）は WELBOX会員番号の入力欄を非表示（mileage_flg = 0。設定は残してあるので、表示するときは 1 にするだけ）
+--
 -- 内容
 --   ・ID 1 は一般の予約（/form・/reserves）が使う代理店のため、削除せず「サンパーキング公式HP（WEB割）」に更新
 --     （SOC用代理店ID 6033／500。SOC連携でこれまで固定で送っていた値と同じ）
@@ -49,13 +53,13 @@ VALUES
   (5, 1, 'セゾンカード ㈱クレディセゾン', 'saison', 'SOC代理店ID:197 7000-001', 'セゾンカード ㈱クレディセゾン', 'agencies/5/saison.png', 0, 'SOCの割引率：30%（シーズン30%）、料金表：35-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 7000, 1, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 197
   (6, 1, 'エアトリ専用  予約ページ', 'airtrip', 'SOC代理店ID:200 6009-000', 'エアトリ', 'agencies/6/eatori.png', 10, 'SOCの割引率：30%（シーズン30%）、料金表：30-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 6009, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 200
   (7, 1, 'レクサスカード会員さま専用予約ページ', 'lexs', 'SOC代理店ID:455 6070-000', 'レクサスカード会員さま専用予約ページ', NULL, 10, 'SOCの割引率：20%（シーズン20%）、料金表：35-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 6070, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 455
-  (8, 1, 'JALマイレージ', 'jmb', 'SOC代理店ID:669 1040-005', 'JALマイレージ', 'agencies/8/jmb.jpg', 10, 'SOCの割引率：30%（シーズン30%）、料金表：30-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 1040, 5, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 669
-  (9, 1, 'WELBOX会員様専用フォーム', 'ewel', 'SOC代理店ID:778 4080-000', 'WELBOX会員様専用フォーム', 'agencies/9/ewel.png', 2, 'SOCの割引率：20%（シーズン20%）、料金表：35-300', 1, 0, 0, 1, 0, 1, 'WELBOX会員番号', 'WELBOX', NULL, 4080, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 778
+  (8, 1, 'JALマイレージ', 'jmb', 'SOC代理店ID:669 1040-005', 'JALマイレージ', 'agencies/8/jmb.jpg', 10, 'SOCの割引率：30%（シーズン30%）、料金表：30-000', 1, 0, 0, 1, 0, 1, 'JMBお得意様番号（7桁または9桁の半角数字）', 'JMB', 9, 1040, 5, 1, 'オンライン予約ボーナスマイルをご希望の場合は、JMBお得意様番号とローマ字表記のお名前を必ずご入力ください。', '7,9', 1, NOW(), NOW()),  -- SOC agency_id 669
+  (9, 1, 'WELBOX会員様専用フォーム', 'ewel', 'SOC代理店ID:778 4080-000', 'WELBOX会員様専用フォーム', 'agencies/9/ewel.png', 2, 'SOCの割引率：20%（シーズン20%）、料金表：35-300', 1, 0, 0, 1, 0, 0, 'WELBOX会員番号', 'WELBOX', NULL, 4080, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 778
   (10, 1, 'リソルライフサポート倶楽部', 'resol', 'SOC代理店ID:815 4019-000', 'リソルライフサポート倶楽部', 'agencies/10/resol.png', 0, 'SOCの割引率：38%（シーズン38%）、料金表：35-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 4019, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 815
   (11, 1, 'JALエンジョイ グアムキャンペーン35%割引', 'jal-guam-55th_anniversary', 'SOC代理店ID:821 1040-055', 'jal-enjoy_campaign', 'agencies/11/jal.png', 0, 'SOCの割引率：35%（シーズン35%）、料金表：35-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 1040, 55, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 821
   (12, 1, 'ベネフィット・ワン会員様専用ページ', 'benefit', 'SOC代理店ID:849 4030-000', 'ベネフィットワン', 'agencies/12/station_logo.gif', 0, 'SOCの割引率：20%（シーズン20%）、料金表：38-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 4030, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 849
   (13, 1, 'AMEX会員様専用予約ページ', 'amexCP', 'SOC代理店ID:871 7626-003', 'AMEX会員様専用予約ページ', 'agencies/13/amex.png', 10, 'SOCの割引率：20%（シーズン20%）、料金表：35-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 7626, 3, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 871
-  (14, 1, '日本航空株式会社', 'jal12', 'SOC代理店ID:881 1040-003', '日本航空株式会社', 'agencies/14/jal.png', 10, 'SOCのマイレージ注意文：オンライン予約ボーナスマイルご希望の場合は、JMBお得意様番号を必ずご入力ください。 ／ SOCの割引率：30%（シーズン30%）、料金表：30-000', 1, 0, 0, 1, 0, 1, 'JMBお得意様番号（7桁または9桁の半角数字）', 'JMB', 9, 1040, 3, 1, 'オンライン予約ボーナスマイルをご希望の場合は、JMBお得意様番号とローマ字表記のお名前を必ずご入力ください。', '7,9', 1, NOW(), NOW()),  -- SOC agency_id 881
+  (14, 1, '日本航空株式会社', 'jal12', 'SOC代理店ID:881 1040-003', '日本航空株式会社', 'agencies/14/jal.png', 10, 'SOCのマイレージ注意文：オンライン予約ボーナスマイルご希望の場合は、JMBお得意様番号を必ずご入力ください。 ／ SOCの割引率：30%（シーズン30%）、料金表：30-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 1040, 3, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 881
   (15, 1, 'ベネフィット・ワン会員様専用キャンペーンページ', 'benefit_cp', 'SOC代理店ID:902 4030-001', 'ベネフィット・ワン会員様専用キャンペーンページ', 'agencies/15/station_logo.gif', 0, 'SOCの割引率：20%（シーズン20%）、料金表：38-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 4030, 1, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 902
   (16, 1, 'エポスカード会員専用予約ページ', 'eposcard', 'SOC代理店ID:1062 6043-000', 'エポスカード会員専用予約ページ', NULL, 0, 'SOCの割引率：20%（シーズン20%）、料金表：38-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 6043, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1062
   (17, 1, '【Peachご搭乗のお客様限定おトクサイト】', 'peach', 'SOC代理店ID:1066 6056-000', '【Peachご搭乗のお客様限定おトクサイト】', 'agencies/17/Peach_irregular_logo.png', 0, 'SOCの割引率：35%（シーズン35%）、料金表：30-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 6056, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1066
