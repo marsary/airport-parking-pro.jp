@@ -14,10 +14,10 @@
 --
 -- 2026/12/27 変更（クライアントの指摘）
 --   ID 8（JALマイレージ）のロゴを非表示（logo_image = NULL）
---   ID 11（JALエンジョイ）の料金表を 35-200 に変更（memo のみ。料金は 20261217_agency_prices_from_soc.sql）
 --   ID 22・23 の名前を空に（ヘッダーには名前を出さない）
 --   ID 24 の名前を「HIS！旅トク空港クーポン」に変更
 --   ID 25（HIS地球旅市場）・ID 26（HIS法人）を追加。どちらもプレミア扱い・満車設定を適用しない・料金表 35-300
+--   ID 16（エポスカード）の料金表を 38-200 → 35-200 に変更（元請けの指摘。料金は 20261217_agency_prices_from_soc.sql）
 --
 -- 内容
 --   ・ID 1 は一般の予約（/form・/reserves）が使う代理店のため、削除せず「サンパーキング公式HP（WEB割）」に更新
@@ -64,12 +64,12 @@ VALUES
   (8, 1, 'JALマイレージ', 'jmb', 'SOC代理店ID:669 1040-005', 'JALマイレージ', NULL, 10, 'SOCの割引率：30%（シーズン30%）、料金表：30-000', 1, 0, 0, 1, 0, 1, 'JMBお得意様番号（7桁または9桁の半角数字）', 'JMB', 9, 1040, 5, 1, 'オンライン予約ボーナスマイルをご希望の場合は、JMBお得意様番号とローマ字表記のお名前を必ずご入力ください。', '7,9', 1, NOW(), NOW()),  -- SOC agency_id 669
   (9, 1, 'WELBOX会員様専用フォーム', 'ewel', 'SOC代理店ID:778 4080-000', 'WELBOX会員様専用フォーム', 'agencies/9/ewel.png', 2, 'SOCの割引率：20%（シーズン20%）、料金表：35-300', 1, 0, 0, 1, 0, 0, 'WELBOX会員番号', 'WELBOX', NULL, 4080, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 778
   (10, 1, 'リソルライフサポート倶楽部', 'resol', 'SOC代理店ID:815 4019-000', 'リソルライフサポート倶楽部', 'agencies/10/resol.png', 0, 'SOCの割引率：38%（シーズン38%）、料金表：35-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 4019, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 815
-  (11, 1, 'JALエンジョイ グアムキャンペーン35%割引', 'jal-guam-55th_anniversary', 'SOC代理店ID:821 1040-055', 'jal-enjoy_campaign', 'agencies/11/jal.png', 0, 'SOCの割引率：35%（シーズン35%）、料金表：35-200（2026/12/27 クライアントの指摘で 35-000 から変更）', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 1040, 55, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 821
+  (11, 1, 'JALエンジョイ グアムキャンペーン35%割引', 'jal-guam-55th_anniversary', 'SOC代理店ID:821 1040-055', 'jal-enjoy_campaign', 'agencies/11/jal.png', 0, 'SOCの割引率：35%（シーズン35%）、料金表：35-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 1040, 55, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 821
   (12, 1, 'ベネフィット・ワン会員様専用ページ', 'benefit', 'SOC代理店ID:849 4030-000', 'ベネフィットワン', 'agencies/12/station_logo.gif', 0, 'SOCの割引率：20%（シーズン20%）、料金表：38-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 4030, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 849
   (13, 1, 'AMEX会員様専用予約ページ', 'amexCP', 'SOC代理店ID:871 7626-003', 'AMEX会員様専用予約ページ', 'agencies/13/amex.png', 10, 'SOCの割引率：20%（シーズン20%）、料金表：35-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 7626, 3, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 871
   (14, 1, '日本航空株式会社', 'jal12', 'SOC代理店ID:881 1040-003', '日本航空株式会社', 'agencies/14/jal.png', 10, 'SOCのマイレージ注意文：オンライン予約ボーナスマイルご希望の場合は、JMBお得意様番号を必ずご入力ください。 ／ SOCの割引率：30%（シーズン30%）、料金表：30-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 1040, 3, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 881
   (15, 1, 'ベネフィット・ワン会員様専用キャンペーンページ', 'benefit_cp', 'SOC代理店ID:902 4030-001', 'ベネフィット・ワン会員様専用キャンペーンページ', 'agencies/15/station_logo.gif', 0, 'SOCの割引率：20%（シーズン20%）、料金表：38-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 4030, 1, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 902
-  (16, 1, 'エポスカード会員専用予約ページ', 'eposcard', 'SOC代理店ID:1062 6043-000', 'エポスカード会員専用予約ページ', NULL, 0, 'SOCの割引率：20%（シーズン20%）、料金表：38-200', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 6043, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1062
+  (16, 1, 'エポスカード会員専用予約ページ', 'eposcard', 'SOC代理店ID:1062 6043-000', 'エポスカード会員専用予約ページ', NULL, 0, 'SOCの割引率：20%（シーズン20%）、料金表：35-200（2026/12/27 元請けの指摘で 38-200 から変更）', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 6043, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1062
   (17, 1, '【Peachご搭乗のお客様限定おトクサイト】', 'peach', 'SOC代理店ID:1066 6056-000', '【Peachご搭乗のお客様限定おトクサイト】', 'agencies/17/Peach_irregular_logo.png', 0, 'SOCの割引率：35%（シーズン35%）、料金表：30-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 6056, 0, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1066
   (18, 1, '【ZIPAIRご搭乗のお客様限定おトクサイト】', 'zipair', 'SOC代理店ID:1067 9005-720', '【ZIPAIRご搭乗のお客様限定おトクサイト】', 'agencies/18/zipair.jpg', 0, 'SOCの割引率：35%（シーズン35%）、料金表：30-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 9005, 720, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1067
   (19, 1, 'スプリング・ジャパンのお客様限定！通常料金から30%OFF！', 'springjapan', 'SOC代理店ID:1073 9005-730', 'SPRING JAPAN', 'agencies/19/springjapan.png', 0, 'SOCの割引率：35%（シーズン35%）、料金表：30-000', 1, 0, 0, 1, 0, 0, NULL, NULL, NULL, 9005, 730, 0, NULL, NULL, 1, NOW(), NOW()),  -- SOC agency_id 1073

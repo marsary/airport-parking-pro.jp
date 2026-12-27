@@ -7,7 +7,8 @@
 --
 -- 内容
 --   ・ID 8（JALマイレージ）のロゴを非表示
---   ・ID 11（JALエンジョイ）の料金表を 35-000 → 35-200 に変更
+--   ・ID 16（エポスカード）の料金表を 38-200 → 35-200 に変更（元請けの指摘）
+--     ※ ID 11（JALエンジョイ）は 35-000 のまま（午前に一度 35-200 にした版を流した環境も、これで 35-000 に戻ります）
 --   ・ID 22・23 の名前を空に（予約フォームのヘッダーに名前を出さない）
 --   ・ID 24 の名前を「HIS！旅トク空港クーポン」に変更
 --   ・ID 25（HIS地球旅市場／corp=premier）・ID 26（HIS法人／corp=his-hojin_sun）を追加
@@ -22,8 +23,12 @@ START TRANSACTION;
 UPDATE `agencies` SET `logo_image` = NULL, `updated_at` = NOW() WHERE `id` = 8;
 
 UPDATE `agencies` SET
-  `memo` = 'SOCの割引率：35%（シーズン35%）、料金表：35-200（2026/12/27 クライアントの指摘で 35-000 から変更）', `updated_at` = NOW()
+  `memo` = 'SOCの割引率：35%（シーズン35%）、料金表：35-000', `updated_at` = NOW()
 WHERE `id` = 11;
+
+UPDATE `agencies` SET
+  `memo` = 'SOCの割引率：20%（シーズン20%）、料金表：35-200（2026/12/27 元請けの指摘で 38-200 から変更）', `updated_at` = NOW()
+WHERE `id` = 16;
 
 UPDATE `agencies` SET `name` = '', `updated_at` = NOW() WHERE `id` IN (22, 23);
 
@@ -48,15 +53,16 @@ ON DUPLICATE KEY UPDATE
 
 ALTER TABLE `agencies` AUTO_INCREMENT = 27;
 
--- 3. 代理店料金（税込）：ID 11 を 35-200 に入れ直し、ID 25・26 は 35-300
-DELETE FROM `agency_prices` WHERE `agency_id` IN (11, 25, 26);
+-- 3. 代理店料金（税込）：ID 11 は 35-000、ID 16 は 35-200、ID 25・26 は 35-300 で入れ直し
+DELETE FROM `agency_prices` WHERE `agency_id` IN (11, 16, 25, 26);
 
 INSERT INTO `agency_prices`
   (`office_id`, `agency_id`, `start_date`, `end_date`, `base_price`,
    `d1`, `d2`, `d3`, `d4`, `d5`, `d6`, `d7`, `d8`, `d9`, `d10`, `d11`, `d12`, `d13`, `d14`, `d15`,
    `price_per_day`, `memo`, `created_at`, `updated_at`)
 VALUES
-  (1, 11, '2025-01-01', '9999-12-31', 0, 1430, 1430, 1430, 710, 720, 710, 720, 710, 720, 220, 220, 220, 220, 220, 220, 220, 'SOC料金表 35-200（税込）', NOW(), NOW()),  -- jal-guam-55th_anniversary
+  (1, 11, '2025-01-01', '9999-12-31', 0, 1430, 1430, 1430, 710, 720, 710, 720, 710, 720, 710, 710, 710, 710, 710, 710, 710, 'SOC料金表 35-000（税込）', NOW(), NOW()),  -- jal-guam-55th_anniversary
+  (1, 16, '2025-01-01', '9999-12-31', 0, 1430, 1430, 1430, 710, 720, 710, 720, 710, 720, 220, 220, 220, 220, 220, 220, 220, 'SOC料金表 35-200（税込）', NOW(), NOW()),  -- eposcard
   (1, 25, '2025-01-01', '9999-12-31', 0, 1430, 1430, 1430, 710, 720, 710, 720, 710, 720, 330, 330, 330, 330, 330, 330, 330, 'SOC料金表 35-300（税込）', NOW(), NOW()),  -- premier（HIS地球旅市場）
   (1, 26, '2025-01-01', '9999-12-31', 0, 1430, 1430, 1430, 710, 720, 710, 720, 710, 720, 330, 330, 330, 330, 330, 330, 330, 'SOC料金表 35-300（税込）', NOW(), NOW());  -- his-hojin_sun（HIS法人）
 
@@ -64,4 +70,4 @@ COMMIT;
 
 -- 確認用
 -- SELECT a.id, a.name, a.code, a.logo_image, a.premier_flg, a.restriction_apply_flag, p.memo, p.d10, p.price_per_day
---   FROM agencies a LEFT JOIN agency_prices p ON p.agency_id = a.id AND p.deleted_at IS NULL WHERE a.id IN (8, 11, 22, 23, 24, 25, 26) ORDER BY a.id;
+--   FROM agencies a LEFT JOIN agency_prices p ON p.agency_id = a.id AND p.deleted_at IS NULL WHERE a.id IN (8, 11, 16, 22, 23, 24, 25, 26) ORDER BY a.id;
