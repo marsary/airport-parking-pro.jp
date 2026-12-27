@@ -5,10 +5,7 @@
 @include('include.messages.errors')
 <div class="p-user-input__inner u-mt3">
     <div class="p-reserve__wrap u-mb3 u-font--sm">
-      @unless (isset($formAgency))
-      {{-- 一般フォームは免責約款の案内を上部に残す（代理店フォームは料金枠の下に「ご利用規約」） --}}
-      ●ご予約前には必ず『<a href="https://www.sunparking.co.jp/menseki/" target="_blank" rel="noopener" class="u-font--red">免責約款</a>』をご確認下さい。<br class="is-none--md">お申し込み頂いた時点で同意頂いたものとさせて頂きます。<br>
-      @endunless
+      {{-- 規約の案内は一般・代理店とも料金枠の下（2026/12/27 クライアントの要望で一般も同じに） --}}
       ●ご利用当日のWEB予約はできません。サン予約センターまでお電話ください。
     </div>
 
@@ -311,10 +308,8 @@
             <button type="submit" class="c-button__submit u-horizontal-auto">予約に進む</button>
 
         </div><!-- /.p-input-user-total-parking-charges -->
-        @if (isset($formAgency))
-        {{-- 代理店用：規約の案内は料金枠の下（2026/12/21 デザイン） --}}
+        {{-- 規約の案内（一般・代理店 共通） --}}
         <div class="u-mt2 u-font--sm text-center">●ご利用時には『<a href="https://www.sunparking.co.jp/menseki/" target="_blank" rel="noopener" class="u-font--red">ご利用規約</a>』をご確認ください。</div>
-        @endif
 </div>
 </form>
 </div>

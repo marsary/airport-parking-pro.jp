@@ -7,6 +7,12 @@
 @include('include.messages.errors')
 
 <div class="p-user-input__inner">
+  {{-- 2026/12/27 クライアントの要望：この画面で予約完了と勘違いされないよう、未完了であることを目立たせる --}}
+  <div class="p-reserve-not-completed" role="alert">まだ予約は完了していません。画面下部の「予約を完了する」をクリックしてください。</div>
+  <style>
+    .p-reserve-not-completed{display:table;margin:0 auto 32px;padding:10px 18px;background:#ff0000;color:#fff;font-weight:bold;text-align:center;line-height:1.6}
+    @media (max-width: 767px){.p-reserve-not-completed{display:block;font-size:14px;padding:10px 12px}}
+  </style>
   <form action="{{route(($routePrefix ?? 'form.reserves') . '.store')}}" method="POST" id="reserveForm">
     @csrf
     <div class="c-title__table">予約情報</div>

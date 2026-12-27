@@ -11,6 +11,7 @@
 --     ※ ID 11（JALエンジョイ）は 35-000 のまま（午前に一度 35-200 にした版を流した環境も、これで 35-000 に戻ります）
 --   ・ID 22・23 の名前を空に（予約フォームのヘッダーに名前を出さない）
 --   ・ID 24 の名前を「HIS！旅トク空港クーポン」に変更
+--   ・ID 7 の名前を「レクサスカード会員様専用予約ページ」に変更（「さま」→「様」）
 --   ・ID 25（HIS地球旅市場／corp=premier）・ID 26（HIS法人／corp=his-hojin_sun）を追加
 --     どちらもプレミア扱い・満車設定を適用しない・料金表 35-300（税込）
 --
@@ -31,6 +32,8 @@ UPDATE `agencies` SET
 WHERE `id` = 16;
 
 UPDATE `agencies` SET `name` = '', `updated_at` = NOW() WHERE `id` IN (22, 23);
+
+UPDATE `agencies` SET `name` = 'レクサスカード会員様専用予約ページ', `title_set` = 'レクサスカード会員様専用予約ページ', `updated_at` = NOW() WHERE `id` = 7;
 
 UPDATE `agencies` SET `name` = 'HIS！旅トク空港クーポン', `title_set` = 'HIS！旅トク空港クーポン', `updated_at` = NOW() WHERE `id` = 24;
 
@@ -70,4 +73,4 @@ COMMIT;
 
 -- 確認用
 -- SELECT a.id, a.name, a.code, a.logo_image, a.premier_flg, a.restriction_apply_flag, p.memo, p.d10, p.price_per_day
---   FROM agencies a LEFT JOIN agency_prices p ON p.agency_id = a.id AND p.deleted_at IS NULL WHERE a.id IN (8, 11, 16, 22, 23, 24, 25, 26) ORDER BY a.id;
+--   FROM agencies a LEFT JOIN agency_prices p ON p.agency_id = a.id AND p.deleted_at IS NULL WHERE a.id IN (7, 8, 11, 16, 22, 23, 24, 25, 26) ORDER BY a.id;
