@@ -228,7 +228,7 @@
                   <label for="premier_flg1-{{$aid}}" class="text-center u-lh38 u-w120 c-button-optionSelect__radioLabel">プレミア</label>
                 </div>
               </div>
-              <span class="u-font--sm" style="color:#555;">プレミアにすると、予約フォームのロゴの下に「{{ \App\Models\Agency::PREMIER_RECEPTION_NAME }} 予約受付」と表示し、SOCへは事業所ID 5（プレミア）で送ります。予約データ・管理画面は成田店のままです。</span>
+              <span class="u-font--sm" style="color:#555;">プレミアにすると、SOCへは事業所ID 5（プレミア）で送ります。予約フォームの表示はほかの代理店と同じです。予約データ・管理画面は成田店のままです。</span>
             </div>
             @if ($agency?->code)
               <p class="p-agency-form-setting__url">予約フォームのURL：{{ url('/agency/reserves/entry_date') }}?corp={{ $agency->code }}</p>
@@ -238,7 +238,7 @@
             <div class="p-agency-form-setting__grid">
               <div>
                 <label for="reception_name-{{$aid}}" class="u-font--md">受付店舗名（空なら受付事業所に合わせて自動。表示名を変えたいときだけ入力）</label>
-                <input type="text" id="reception_name-{{$aid}}" name="{{$rk}}[reception_name]" placeholder="{{ \App\Models\Agency::DEFAULT_RECEPTION_NAME }}／{{ \App\Models\Agency::PREMIER_RECEPTION_NAME }}" value="{{ old($rk . '.reception_name', $agency?->reception_name) }}">
+                <input type="text" id="reception_name-{{$aid}}" name="{{$rk}}[reception_name]" placeholder="{{ \App\Models\Agency::DEFAULT_RECEPTION_NAME }}" value="{{ old($rk . '.reception_name', $agency?->reception_name) }}">
               </div>
               <div></div>
             </div>

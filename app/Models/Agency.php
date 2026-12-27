@@ -219,7 +219,8 @@ class Agency extends Model
 
     /**
      * 予約フォームのヘッダーに出す受付店舗名
-     * 受付店舗名の入力 → なければプレミア扱いなら「サンパーキング プレミア」、それ以外は「サンパーキング成田店」
+     * 受付店舗名の入力 → なければ「サンパーキング成田店」
+     * ※ 2026/12/27 クライアントの指摘により、プレミア扱いの代理店もほかの代理店と同じ表示にした
      */
     public function formReceptionName(): Attribute
     {
@@ -228,7 +229,7 @@ class Agency extends Model
                 if (!empty($attributes['reception_name'])) {
                     return $attributes['reception_name'];
                 }
-                return !empty($attributes['premier_flg']) ? self::PREMIER_RECEPTION_NAME : self::DEFAULT_RECEPTION_NAME;
+                return self::DEFAULT_RECEPTION_NAME;
             }
         );
     }

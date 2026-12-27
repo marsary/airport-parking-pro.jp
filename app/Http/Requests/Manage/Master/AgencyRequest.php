@@ -25,7 +25,7 @@ class AgencyRequest extends FormRequest
         // 動的なレコードIDに基づいた入力データの取得
         $this->recordKey = "record_" . $this->route()->parameter('agency', 0);
         return [
-            "{$this->recordKey}.name" => 'required|string|max:100',
+            "{$this->recordKey}.name" => 'nullable|string|max:100', // 2026/12/27 予約フォームのヘッダーに名前を出さない代理店（ID 22・23）があるため空も可
             "{$this->recordKey}.code" => [
                 // 予約フォームを使う場合はURL（?corp=コード）に使うため必須
                 "required_if:{$this->recordKey}.reserve_form_flg,1",

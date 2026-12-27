@@ -64,7 +64,7 @@ class AgenciesController extends Controller
             $recordKey = "record_0";
             $agency = Agency::create([
                 'office_id' => config('const.commons.office_id'),
-                'name' => $request->{$recordKey}['name'],
+                'name' => $request->{$recordKey}['name'] ?? '',
                 'code' => $request->{$recordKey}['code'],
                 'zip' => $request->{$recordKey}['zip'],
                 'address1' => $request->{$recordKey}['address1'],
@@ -129,7 +129,7 @@ class AgenciesController extends Controller
         }
 
         $agency->fill([
-            'name' => $request->{$recordKey}['name'],
+            'name' => $request->{$recordKey}['name'] ?? '',
             'code' => $request->{$recordKey}['code'],
             'zip' => $request->{$recordKey}['zip'],
             'address1' => $request->{$recordKey}['address1'],
