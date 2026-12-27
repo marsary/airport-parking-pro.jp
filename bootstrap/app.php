@@ -61,8 +61,10 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($request->is('agency', 'agency/*')) {
-                // 代理店用予約フォーム：最初の画面（代理店コードはセッションに残っていればそのまま）へ
-                return redirect()->route('agency.reserves.entry_date')->with('failure', $message);
+                // 代理店用予約フォーム：その代理店の最初の画面（?corp=代理店コード）へ
+                // セッションと一緒に代理店コードも消えているため、クッキーに残した代理店コードを使う
+                return \App\Http\Controllers\Agency\ReservesController::redirectToEntryDateAfterExpired($request)
+                    ?? redirect()->route('agency.reserves.entry_date')->with('failure', $message);
             }
 
             if ($request->is('reserves', 'reserves/*')) {

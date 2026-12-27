@@ -99,7 +99,7 @@
         <th class="l-table-confirm__col-key">{{ $formAgency->mileageShortName() }}</th>
         @if ($formAgency->mileage_roman_flg)
         <td class="l-table-confirm__col-val">{{ $reserve->mileage_no ?: '入力なし' }}</td>
-        <th class="l-table-confirm__col-key">ローマ字表記のお名前</th>
+        <th class="l-table-confirm__col-key">ローマ字のお名前</th>{{-- 2026/12/27 確認画面だけ短い表記（入力画面は「ローマ字表記のお名前」のまま） --}}
         <td class="l-table-confirm__col-val">{{ $reserve->mileage_name_roman }}</td>
         @else
         <td class="l-table-confirm__value l-table-confirm__value--long" colspan="3">{{ $reserve->mileage_no ?: '入力なし' }}</td>

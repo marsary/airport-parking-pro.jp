@@ -9,6 +9,7 @@ use App\Http\Requests\Form\OptionSelectRequest;
 use App\Models\Agency;
 use App\Services\PriceTable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\View;
 
 /**
@@ -32,6 +33,16 @@ class ReservesController extends FormReservesController
     /** 最後に開いた代理店コード（完了後や途中の画面から入力の最初に戻るときに使う） */
     private const SESSION_CORP = 'agency_reserve_corp';
 
+    /**
+     * 最後に開いた代理店コードを入れておくクッキー（セッション切れのあとも、どの代理店か分かるように）
+     * セッションが切れたときは、このクッキーの代理店の最初の画面へ戻し、時間切れのメッセージを出す
+     */
+    public const COOKIE_CORP = 'agency_reserve_corp';
+    /** クッキーの有効期間（分）：7日 */
+    private const COOKIE_CORP_MINUTES = 60 * 24 * 7;
+    /** セッション切れのメッセージ（一般の予約フォームと同じ） */
+    public const SESSION_EXPIRED_MESSAGE = '一定時間操作がなかったため、画面の有効期限が切れました。お手数ですが、最初から入力してください。';
+
     private ?Agency $agency = null;
 
     public function entryDate(Request $request)
@@ -52,6 +63,7 @@ class ReservesController extends FormReservesController
             session()->forget($this->sessionKey);
         }
         session()->put(self::SESSION_CORP, $agency->code);
+        Cookie::queue(self::COOKIE_CORP, $agency->code, self::COOKIE_CORP_MINUTES);
 
         $this->agency = $agency;
         View::share('formAgency', $agency);
@@ -215,6 +227,28 @@ class ReservesController extends FormReservesController
      */
     private function invalidUrl(string $reason = 'no_agency')
     {
+        // セッションが切れて代理店が分からなくなった場合は、クッキーの代理店の最初の画面へ戻す
+        if ($reason === 'no_agency' && !session()->has(self::SESSION_CORP)) {
+            $redirect = self::redirectToEntryDateAfterExpired(request());
+            if ($redirect) {
+                return $redirect;
+            }
+        }
         return response()->view('agency.reserves.invalid', ['reason' => $reason], 404);
+    }
+
+    /**
+     * セッション切れのとき、クッキーに残っている代理店の最初の画面（?corp=代理店コード）へ戻す
+     * クッキーがない・代理店が予約フォームを使わなくなった場合は null
+     * （bootstrap/app.php の 419 PAGE EXPIRED の処理からも使う）
+     */
+    public static function redirectToEntryDateAfterExpired(Request $request): ?\Illuminate\Http\RedirectResponse
+    {
+        $corp = trim((string) $request->cookie(self::COOKIE_CORP, ''));
+        if ($corp === '' || !Agency::findForReserveForm($corp)) {
+            return null;
+        }
+        return redirect()->route('agency.reserves.entry_date', ['corp' => $corp])
+            ->with('failure', self::SESSION_EXPIRED_MESSAGE);
     }
 }
